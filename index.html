@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>Diario VIP - The Walking Dog</title>
+  <style>
+    :root {
+      --bg-main: #f4f6f8;
+      --bg-card: #ffffff;
+      --brand-primary: #cc0000;
+      --brand-secondary: #1a1a1a;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --green: #009473;
+      --frame-shadow: rgba(0, 0, 0, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px 14px 70px 14px;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Fondos suaves por temporada */
+    body.has-theme { padding-top: 44px; }
+    body.theme-navidad { background: linear-gradient(180deg, #fff9f5 0%, #f4f6f8 260px, #f2f5f9 100%); --frame-shadow: rgba(139,30,30,0.13); }
+    body.theme-fiss { background: linear-gradient(180deg, #fffdf0 0%, #f4f6f8 260px, #f3f6fb 100%); --frame-shadow: rgba(212,140,0,0.15); }
+    body.theme-sanvalentin { background: linear-gradient(180deg, #fff5f8 0%, #f7f4f6 260px, #f4f6f8 100%); --frame-shadow: rgba(214,48,104,0.15); }
+    body.theme-carnaval { background: linear-gradient(180deg, #f8f5ff 0%, #f4f6f8 260px, #f2f8ff 100%); --frame-shadow: rgba(108,92,231,0.15); }
+    body.theme-semanasanta { background: linear-gradient(180deg, #f5fbf7 0%, #f4f6f8 260px, #f7f5fc 100%); --frame-shadow: rgba(0,148,115,0.14); }
+    body.theme-halloween { background: linear-gradient(180deg, #fff7ef 0%, #f4f3f7 260px, #f3f2f6 100%); --frame-shadow: rgba(114,52,163,0.16); }
+
+    /* Guirnalda superior dinámica */
+    .top-garland {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      z-index: 500;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    body.has-theme .top-garland { display: block; }
+    .garland-wire {
+      position: absolute;
+      top: -14px;
+      left: -2%;
+      width: 104%;
+      height: 28px;
+      border-bottom: 2px solid #2d5a27;
+      border-radius: 50%;
+    }
+    body.theme-fiss .garland-wire { border-bottom-color: #d4a017; }
+    body.theme-sanvalentin .garland-wire { border-bottom-color: #e84393; }
+    body.theme-carnaval .garland-wire { border-bottom-color: #6c5ce7; }
+    body.theme-semanasanta .garland-wire { border-bottom-color: #74b9ff; }
+    body.theme-halloween .garland-wire { border-bottom-color: #4a235a; }
+
+    .garland-items {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 6px 8px 0 8px;
+    }
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      animation: twinkle 1.9s infinite ease-in-out alternate;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 5px;
+      height: 4px;
+      background: #2d5a27;
+      border-radius: 2px;
+    }
+    .pennant {
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 17px solid #f1c40f;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+    }
+    .garland-emoji {
+      font-size: 14px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14));
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.52; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Partículas suaves de fondo */
+    .particles-container {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    body.has-theme .particles-container { display: block; }
+    .particle {
+      position: absolute;
+      top: -14px;
+      animation: particleFall linear infinite;
+    }
+    @keyframes particleFall {
+      0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) translateX(20px) rotate(180deg); opacity: 0; }
+    }
+
+    .page-content { position: relative; z-index: 2; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-top: 4px;
+    }
+    .logo-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .brand-logo {
+      max-width: 128px;
+      height: auto;
+      margin-bottom: 2px;
+    }
+    .logo-badge {
+      display: none;
+      position: absolute;
+      top: -16px;
+      right: -12px;
+      width: 44px;
+      height: 44px;
+      transform: rotate(14deg);
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
+    }
+    body.has-theme .logo-badge { display: block; }
+
+    .theme-pill {
+      display: none;
+      margin: 0 auto 10px auto;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      background: #ffffff;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      width: fit-content;
+    }
+    body.has-theme .theme-pill { display: inline-block; }
+
+    h1 {
+      color: var(--brand-secondary);
+      margin: 2px 0 4px 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      margin: 0 0 16px 0;
+      font-size: 15px;
+    }
+    .date-picker-container {
+      background-color: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .date-picker-container label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-right: 8px;
+      font-weight: 600;
+    }
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .date-picker-container select {
+      background: transparent;
+      color: var(--brand-primary);
+      border: none;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 16px;
+    }
+    .select-wrapper::after {
+      content: '▼';
+      font-size: 10px;
+      color: var(--brand-primary);
+      position: absolute;
+      right: 0;
+      pointer-events: none;
+    }
+
+    /* Tarjeta de saldo en vivo */
+    .account-card {
+      background: var(--bg-card);
+      max-width: 600px;
+      margin: 0 auto 26px auto;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--brand-primary);
+    }
+    .account-card.is-clear { border-top-color: #00b894; }
+    .account-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .account-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .account-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--brand-secondary);
+      line-height: 1.15;
+    }
+    .account-card.is-clear .account-amount { color: var(--green); font-size: 18px; }
+    .account-refs { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .btn-descriptivo {
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(204,0,0,0.22);
+      transition: transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-descriptivo:active { transform: scale(0.96); }
+    .account-card.is-clear .btn-descriptivo {
+      background-color: #2d3436;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .benefits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eef0f3;
+    }
+    .benefit-pill {
+      background: #fff5f5;
+      color: #a80000;
+      border: 1px solid #ffd6d6;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Timeline */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .feed-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .time-badge {
+      background-color: var(--brand-secondary);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.14);
+      letter-spacing: 0.4px;
+    }
+    .report-card {
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      padding: 20px 22px;
+      border-left: 6px solid var(--brand-primary);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      width: 100%;
+    }
+    .report-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    /* Marcos decorativos por temporada */
+    .media-frame { position: relative; width: 100%; }
+    body.has-theme .media-frame.has-peeker { margin-top: 46px; }
+    body.has-theme .media-frame.has-corner { margin-top: 14px; }
+
+    .corner-dec {
+      position: absolute;
+      top: -26px;
+      width: 64px;
+      height: 64px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+    .corner-dec.right { right: -12px; transform: rotate(15deg); }
+    .corner-dec.left { left: -12px; transform: scaleX(-1) rotate(15deg); }
+
+    .peeker-dec {
+      position: absolute;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 156px;
+      height: 78px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
+    }
+
+    .photo-wrap {
+      position: relative;
+      width: 100%;
+      cursor: zoom-in;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px var(--frame-shadow);
+      background: #e9ecef;
+    }
+    body.has-theme .photo-wrap,
+    body.has-theme .video-card {
+      border: 3px solid #ffffff;
+    }
+    .photo-wrap img { display: block; width: 100%; height: auto; object-fit: cover; }
+    .zoom-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(26,26,26,0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .video-card {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px var(--frame-shadow);
+      background: #000;
+    }
+    .video-card video { display: block; width: 100%; max-height: 72vh; background: #000; outline: none; }
+    .video-fallback-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; }
+    .video-fallback-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* Modal Descriptivo */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 9000;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      border-radius: 22px;
+      padding: 22px 20px;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eef0f3;
+      padding-bottom: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--brand-secondary); margin: 0; }
+    .modal-close {
+      background: #f1f2f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .desc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .desc-item {
+      background: #f8f9fb;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .desc-left { font-size: 14px; color: var(--text-main); line-height: 1.4; }
+    .desc-sub { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 3px; }
+    .desc-partial { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .desc-price { font-size: 14px; font-weight: 800; color: var(--brand-secondary); white-space: nowrap; text-align: right; }
+    .desc-total-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px dashed #e2e6ea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .desc-total-label { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+    .desc-total-val { font-size: 20px; font-weight: 800; color: var(--brand-primary); }
+    .desc-footer-note { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
+
+    /* Lightbox Zoom */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.94);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .lightbox-stage img {
+      max-width: 96vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      transition: transform 0.12s ease-out;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-origin: center center;
+    }
+    .lightbox-bar { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10001; }
+    .lb-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .loader-box { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+    .spinner {
+      width: 34px; height: 34px;
+      border: 4px solid #e1e4e8; border-top-color: var(--brand-primary);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .demo-banner {
+      max-width: 600px;
+      margin: 0 auto 14px auto;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #795548;
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-align: center;
+    }
+    .demo-theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .demo-theme-btn {
+      border: 1px solid #e0c97f;
+      background: #ffffff;
+      color: #5d4037;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-theme-btn.active {
+      background: var(--brand-primary);
+      color: #fff;
+      border-color: var(--brand-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-garland" id="topGarland" aria-hidden="true">
+    <div class="garland-wire"></div>
+    <div class="garland-items" id="garlandItems"></div>
+  </div>
+  <div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
+
+  <div class="page-content">
+    <div id="demoBanner" class="demo-banner" style="display:none;">
+      <div>Vista de demostración (Polo). Prueba aquí los <strong>temas automáticos del año</strong>:</div>
+      <div class="demo-theme-bar" id="demoThemeBar"></div>
+    </div>
+
+    <div class="header">
+      <div class="logo-wrap">
+        <img src="https://i.postimg.cc/VNhnLzX7/Logo-designer.png" alt="The Walking Dog Logo" class="brand-logo">
+        <div class="logo-badge" id="logoBadge" aria-hidden="true"></div>
+      </div>
+      <h1>Diario VIP</h1>
+      <div class="theme-pill" id="themePill"></div>
+      <p id="subtitle" class="subtitle">Cargando historia...</p>
+      <div class="date-picker-container">
+        <label for="historyDate">📅 Ver día:</label>
+        <div class="select-wrapper">
+          <select id="historyDate"></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="accountContainer"></div>
+
+    <div id="timeline" class="timeline-container">
+      <div class="loader-box">
+        <div class="spinner"></div>
+        <div>Cargando reportes, fotos y saldo en vivo...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Descriptivo -->
+  <div id="descriptivoModal" class="modal-overlay" onclick="cerrarDescriptivo(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 Descriptivo de servicios</h3>
+        <button type="button" class="modal-close" onclick="cerrarDescriptivo(event)">✕</button>
+      </div>
+      <ul id="descList" class="desc-list"></ul>
+      <div id="descTotalArea"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Zoom -->
+  <div id="photoLightbox" class="lightbox">
+    <div class="lightbox-bar">
+      <button type="button" class="lb-btn" onclick="ajustarZoom(-0.5)">−</button>
+      <button type="button" class="lb-btn" onclick="resetZoom()">100%</button>
+      <button type="button" class="lb-btn" onclick="ajustarZoom(0.5)">+</button>
+      <button type="button" class="lb-btn" onclick="cerrarZoom()">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="Foto ampliada">
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN PRINCIPAL
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT_KthBXhF_gOeSLJAffc8Jq_LyLOkfAwc2TXRFEED2IT6-2ylG5xSodWzOdt0CEsG_w/exec";
+    // "auto" cambia solo según el calendario (FISS, San Valentín, Carnaval, Semana Santa, Halloween, Navidad).
+    // También puedes forzar uno fijo: "navidad", "fiss", "sanvalentin", "carnaval", "semanasanta", "halloween", "clasico"
+    const TEMA_CONFIG = "auto";
+
+    // Cálculo automático de Domingo de Pascua (válido para cualquier año)
+    function calcularPascua(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=marzo, 4=abril
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function addDays(dateObj, days) {
+      const d = new Date(dateObj.getTime());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function detectarTemaAutomatico(hoy) {
+      const y = hoy.getFullYear();
+      const m = hoy.getMonth() + 1; // 1..12
+      const d = hoy.getDate();
+      const hoyMid = new Date(y, m - 1, d);
+
+      // 1. Navidad: 15 nov al 6 ene
+      if ((m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 6)) return "navidad";
+
+      // 2. Feria Internacional de San Sebastián (San Cristóbal, 100% libre de crueldad): 10 al 31 ene
+      if (m === 1 && d >= 10 && d <= 31) return "fiss";
+
+      // 3. Carnavales (5 días antes del Martes de Carnaval hasta Martes de Carnaval)
+      const pascua = calcularPascua(y);
+      const martesCarnaval = addDays(pascua, -47);
+      const inicioCarnaval = addDays(martesCarnaval, -5);
+      if (hoyMid >= inicioCarnaval && hoyMid <= martesCarnaval) {
+        if (m === 2 && d === 14) return "sanvalentin";
+        return "carnaval";
+      }
+
+      // 4. San Valentín: 10 al 16 feb
+      if (m === 2 && d >= 10 && d <= 16) return "sanvalentin";
+
+      // 5. Semana Santa: Domingo de Ramos (-7 días) al Domingo de Pascua
+      const domingoRamos = addDays(pascua, -7);
+      if (hoyMid >= domingoRamos && hoyMid <= pascua) return "semanasanta";
+
+      // 6. Halloween: 15 oct al 2 nov
+      if ((m === 10 && d >= 15) || (m === 11 && d <= 2)) return "halloween";
+
+      return "clasico";
+    }
+
+    // SVGs artesanales por temporada
+    const SVGS = {
+      santaHat: `<svg viewBox="0 0 90 90"><path d="M12 58 C18 20, 50 8, 76 28 C60 26, 48 38, 56 56 Z" fill="#d62828"/><path d="M22 50 C28 28, 48 18, 64 28" fill="none" stroke="#ff7675" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/><rect x="7" y="52" width="54" height="16" rx="8" fill="#fff" stroke="#e5e9ec" stroke-width="1.5"/><circle cx="77" cy="30" r="8.5" fill="#fff" stroke="#e5e9ec" stroke-width="1.5"/></svg>`,
+      reindeer: `<svg viewBox="0 0 180 90"><path d="M64 36 C56 22, 46 18, 42 8 M53 24 C45 24, 40 20, 36 16 M58 17 C60 11, 63 8, 66 5" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/><path d="M116 36 C124 22, 134 18, 138 8 M127 24 C135 24, 140 20, 144 16 M122 17 C120 11, 117 8, 114 5" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="53" cy="40" rx="12" ry="6.5" transform="rotate(-22 53 40)" fill="#9c6644"/><ellipse cx="127" cy="40" rx="12" ry="6.5" transform="rotate(22 127 40)" fill="#9c6644"/><ellipse cx="90" cy="48" rx="34" ry="28" fill="#b07d56"/><ellipse cx="90" cy="59" rx="22" ry="15" fill="#e6ccb2"/><circle cx="76" cy="44" r="4" fill="#1a1a1a"/><circle cx="74.8" cy="42.6" r="1.4" fill="#fff"/><circle cx="104" cy="44" r="4" fill="#1a1a1a"/><circle cx="102.8" cy="42.6" r="1.4" fill="#fff"/><circle cx="90" cy="54" r="7" fill="#d62828"/><circle cx="87.8" cy="51.8" r="2.2" fill="#ff9f9f"/><path d="M84 64 Q90 69 96 64" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="36" cy="70" rx="13" ry="9" fill="#9c6644" stroke="#7f5539" stroke-width="1.5"/><ellipse cx="36" cy="74" rx="9" ry="5" fill="#4a301d"/><ellipse cx="144" cy="70" rx="13" ry="9" fill="#9c6644" stroke="#7f5539" stroke-width="1.5"/><ellipse cx="144" cy="74" rx="9" ry="5" fill="#4a301d"/></svg>`,
+
+      fissHat: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="58" rx="36" ry="12" fill="#f3d186" stroke="#c99a3b" stroke-width="2"/><path d="M22 54 C24 28, 34 22, 45 22 C56 22, 66 28, 68 54 Z" fill="#f7dfa4" stroke="#c99a3b" stroke-width="2"/><path d="M23 48 Q45 54 67 48 L67 54 Q45 60 23 54 Z" fill="#d62828"/><circle cx="34" cy="51" r="3" fill="#f1c40f"/><circle cx="45" cy="52" r="3" fill="#2980b9"/><circle cx="56" cy="51" r="3" fill="#f1c40f"/></svg>`,
+      fissDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="42" rx="12" ry="18" transform="rotate(15 56 42)" fill="#8d5524"/><ellipse cx="124" cy="42" rx="12" ry="18" transform="rotate(-15 124 42)" fill="#8d5524"/><ellipse cx="90" cy="50" rx="32" ry="26" fill="#d49a6a"/><ellipse cx="90" cy="60" rx="18" ry="13" fill="#f6e3cf"/><circle cx="77" cy="46" r="4" fill="#1a1a1a"/><circle cx="103" cy="46" r="4" fill="#1a1a1a"/><ellipse cx="90" cy="54" rx="6" ry="4.5" fill="#2d3436"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="90" cy="24" rx="30" ry="7" fill="#f3d186" stroke="#c99a3b" stroke-width="1.8"/><path d="M72 22 C74 8, 106 8, 108 22 Z" fill="#f7dfa4" stroke="#c99a3b" stroke-width="1.8"/><rect x="72" y="18" width="36" height="4.5" fill="#d62828"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#d49a6a" stroke="#a87042" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#d49a6a" stroke="#a87042" stroke-width="1.5"/></svg>`,
+
+      heartCorner: `<svg viewBox="0 0 90 90"><path d="M45 74 C45 74 14 54 14 32 C14 20 24 12 35 14 C40 15 43 19 45 23 C47 19 50 15 55 14 C66 12 76 20 76 32 C76 54 45 74 45 74 Z" fill="#e84393"/><circle cx="36" cy="36" r="4" fill="#fff" opacity="0.9"/><circle cx="45" cy="31" r="4.2" fill="#fff" opacity="0.9"/><circle cx="54" cy="36" r="4" fill="#fff" opacity="0.9"/><ellipse cx="45" cy="46" rx="9" ry="7" fill="#fff" opacity="0.9"/></svg>`,
+      loveDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="44" rx="11" ry="18" transform="rotate(14 56 44)" fill="#a86b4c"/><ellipse cx="124" cy="44" rx="11" ry="18" transform="rotate(-14 124 44)" fill="#a86b4c"/><ellipse cx="90" cy="48" rx="32" ry="26" fill="#deb089"/><ellipse cx="90" cy="58" rx="18" ry="13" fill="#fff3e6"/><path d="M72 42 C72 38 77 38 77 42 C77 45 72 48 72 48 C72 48 67 45 67 42 C67 38 72 38 72 42 Z" fill="#e84393"/><path d="M108 42 C108 38 113 38 113 42 C113 45 108 48 108 48 C108 48 103 45 103 42 C103 38 108 38 108 42 Z" fill="#e84393"/><ellipse cx="90" cy="54" rx="5.5" ry="4" fill="#2d3436"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#deb089" stroke="#b3825b" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#deb089" stroke="#b3825b" stroke-width="1.5"/></svg>`,
+
+      carnivalMask: `<svg viewBox="0 0 90 90"><path d="M10 46 C14 26, 36 28, 45 36 C54 28, 76 26, 80 46 C76 62, 58 64, 45 54 C32 64, 14 62, 10 46 Z" fill="#6c5ce7" stroke="#f1c40f" stroke-width="3"/><ellipse cx="29" cy="46" rx="9" ry="6" fill="#fff"/><ellipse cx="61" cy="46" rx="9" ry="6" fill="#fff"/><path d="M45 34 L38 14 L45 20 L52 14 Z" fill="#00cec9"/><circle cx="45" cy="36" r="4" fill="#fdcb6e"/></svg>`,
+      carnivalDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="44" rx="11" ry="18" transform="rotate(14 56 44)" fill="#7f5539"/><ellipse cx="124" cy="44" rx="11" ry="18" transform="rotate(-14 124 44)" fill="#7f5539"/><ellipse cx="90" cy="48" rx="32" ry="26" fill="#c68b59"/><path d="M58 44 C64 32, 82 34, 90 40 C98 34, 116 32, 122 44 C118 54, 102 56, 90 48 C78 56, 62 54, 58 44 Z" fill="#6c5ce7" stroke="#f1c40f" stroke-width="2"/><circle cx="76" cy="44" r="4.5" fill="#fff"/><circle cx="76" cy="44" r="2.5" fill="#1a1a1a"/><circle cx="104" cy="44" r="4.5" fill="#fff"/><circle cx="104" cy="44" r="2.5" fill="#1a1a1a"/><ellipse cx="90" cy="56" rx="6" ry="4.5" fill="#2d3436"/><path d="M84 64 Q90 69 96 64" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#c68b59" stroke="#99643a" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#c68b59" stroke="#99643a" stroke-width="1.5"/></svg>`,
+
+      easterEgg: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="48" rx="26" ry="33" fill="#74b9ff" stroke="#fff" stroke-width="2.5"/><path d="M21 44 Q33 36 45 44 T69 44" fill="none" stroke="#ffeaa7" stroke-width="5"/><path d="M22 58 Q34 50 45 58 T68 58" fill="none" stroke="#ff7675" stroke-width="5"/><circle cx="36" cy="30" r="3.5" fill="#fff"/><circle cx="52" cy="28" r="3.5" fill="#55efc4"/></svg>`,
+      easterBunny: `<svg viewBox="0 0 180 90"><ellipse cx="74" cy="24" rx="9" ry="22" transform="rotate(-10 74 24)" fill="#f8f9fa" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="74" cy="24" rx="4.5" ry="15" transform="rotate(-10 74 24)" fill="#ffb8c6"/><ellipse cx="106" cy="24" rx="9" ry="22" transform="rotate(10 106 24)" fill="#f8f9fa" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="106" cy="24" rx="4.5" ry="15" transform="rotate(10 106 24)" fill="#ffb8c6"/><ellipse cx="90" cy="52" rx="32" ry="25" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/><circle cx="77" cy="49" r="3.8" fill="#1a1a1a"/><circle cx="103" cy="49" r="3.8" fill="#1a1a1a"/><ellipse cx="90" cy="56" rx="5" ry="3.5" fill="#ff7675"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#636e72" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/></svg>`,
+
+      witchHat: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="64" rx="36" ry="10" fill="#2c1654"/><path d="M22 62 L44 12 L68 62 Z" fill="#3c1e70"/><path d="M27 54 Q45 60 63 54 L65 61 Q45 67 25 61 Z" fill="#ff7f11"/><rect x="40" y="54" width="10" height="9" rx="2" fill="#ffd166"/></svg>`,
+      pumpkinPeeker: `<svg viewBox="0 0 180 90"><path d="M90 16 C92 8, 98 6, 102 10" fill="none" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="50" rx="20" ry="25" fill="#f3722c"/><ellipse cx="110" cy="50" rx="20" ry="25" fill="#f3722c"/><ellipse cx="90" cy="50" rx="24" ry="27" fill="#f8961e"/><polygon points="74,45 82,45 78,38" fill="#2c1654"/><polygon points="98,45 106,45 102,38" fill="#2c1654"/><path d="M76 58 Q90 68 104 58" fill="none" stroke="#2c1654" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#2c1654"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#2c1654"/></svg>`
+    };
+
+    const THEMES = {
+      clasico: { label: "Clásico", pill: "", garland: null, particles: null, logo: "", corner: "", peeker: "" },
+      navidad: {
+        label: "🎄 Navidad",
+        pill: "🎄 Edición Navideña",
+        garland: { type: "bulbs", colors: ["#ff3b3b", "#ffcf40", "#2ecc71", "#48dbfb"] },
+        particles: { chars: ["❄", "•"], color: "rgba(170,195,225,0.65)" },
+        logo: SVGS.santaHat,
+        corner: SVGS.santaHat,
+        peeker: SVGS.reindeer
+      },
+      fiss: {
+        label: "🎡 Feria San Sebastián",
+        pill: "🎡 Feria de San Sebastián · 100% Pet-Friendly",
+        garland: { type: "pennants", colors: ["#f1c40f", "#2980b9", "#e74c3c", "#ffffff"] },
+        particles: { chars: ["🎊", "✦", "•"], color: "rgba(235,160,20,0.65)" },
+        logo: SVGS.fissHat,
+        corner: SVGS.fissHat,
+        peeker: SVGS.fissDog
+      },
+      sanvalentin: {
+        label: "💘 San Valentín",
+        pill: "💘 Mes del Amor Perruno",
+        garland: { type: "emojis", chars: ["💖", "🐾", "💕", "❤️"] },
+        particles: { chars: ["♥", "♡"], color: "rgba(232,67,147,0.45)" },
+        logo: SVGS.heartCorner,
+        corner: SVGS.heartCorner,
+        peeker: SVGS.loveDog
+      },
+      carnaval: {
+        label: "🎭 Carnavales",
+        pill: "🎭 ¡Felices Carnavales!",
+        garland: { type: "pennants", colors: ["#6c5ce7", "#00cec9", "#fdcb6e", "#ff7675"] },
+        particles: { chars: ["●", "◆", "★"], color: "rgba(108,92,231,0.5)" },
+        logo: SVGS.carnivalMask,
+        corner: SVGS.carnivalMask,
+        peeker: SVGS.carnivalDog
+      },
+      semanasanta: {
+        label: "🐣 Semana Santa",
+        pill: "🐣 Edición de Pascua",
+        garland: { type: "emojis", chars: ["🌼", "🐣", "🌸", "🐾"] },
+        particles: { chars: ["✿", "❀"], color: "rgba(116,185,255,0.55)" },
+        logo: SVGS.easterEgg,
+        corner: SVGS.easterEgg,
+        peeker: SVGS.easterBunny
+      },
+      halloween: {
+        label: "🎃 Halloween",
+        pill: "🎃 Edición Halloween",
+        garland: { type: "bulbs", colors: ["#ff7f11", "#8e44ad", "#2ecc71", "#ffd166"] },
+        particles: { chars: ["✦", "🦇", "•"], color: "rgba(142,68,173,0.5)" },
+        logo: SVGS.witchHat,
+        corner: SVGS.witchHat,
+        peeker: SVGS.pumpkinPeeker
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const albumParam = params.get("album") || "";
+    const idParam = params.get("id") || "";
+    let dateParam = params.get("date") || "";
+    let currentTheme = (params.get("tema") && THEMES[params.get("tema")])
+      ? params.get("tema")
+      : (TEMA_CONFIG === "auto" ? detectarTemaAutomatico(new Date()) : (THEMES[TEMA_CONFIG] ? TEMA_CONFIG : "clasico"));
+
+    let lastLoadedData = null;
+
+    function aplicarTema(themeKey) {
+      currentTheme = THEMES[themeKey] ? themeKey : "clasico";
+      const t = THEMES[currentTheme];
+
+      document.body.className = currentTheme === "clasico" ? "" : `has-theme theme-${currentTheme}`;
+      document.getElementById("logoBadge").innerHTML = t.logo || "";
+      document.getElementById("themePill").textContent = t.pill || "";
+
+      // Guirnalda
+      const gBox = document.getElementById("garlandItems");
+      gBox.innerHTML = "";
+      if (t.garland) {
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("span");
+          if (t.garland.type === "bulbs") {
+            const c = t.garland.colors[i % t.garland.colors.length];
+            el.className = "bulb";
+            el.style.background = c;
+            el.style.boxShadow = `0 2px 10px ${c}`;
+            el.style.animationDelay = ((i % 4) * 0.4) + "s";
+          } else if (t.garland.type === "pennants") {
+            el.className = "pennant";
+            el.style.borderTopColor = t.garland.colors[i % t.garland.colors.length];
+          } else {
+            el.className = "garland-emoji";
+            el.textContent = t.garland.chars[i % t.garland.chars.length];
+            el.style.animationDelay = ((i % 4) * 0.45) + "s";
+          }
+          gBox.appendChild(el);
+        }
+      }
+
+      // Partículas
+      const pBox = document.getElementById("particlesContainer");
+      pBox.innerHTML = "";
+      if (t.particles) {
+        for (let i = 0; i < 16; i++) {
+          const p = document.createElement("span");
+          p.className = "particle";
+          p.textContent = t.particles.chars[i % t.particles.chars.length];
+          p.style.color = t.particles.color;
+          p.style.left = (Math.random() * 100) + "%";
+          p.style.fontSize = (9 + Math.random() * 8) + "px";
+          p.style.animationDuration = (7 + Math.random() * 7) + "s";
+          p.style.animationDelay = (Math.random() * 6) + "s";
+          pBox.appendChild(p);
+        }
+      }
+
+      // Actualizar botones de demo si están visibles
+      document.querySelectorAll(".demo-theme-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === currentTheme);
+      });
+
+      if (lastLoadedData) renderizarTodo(lastLoadedData);
+    }
+
+    function fmtCOP(n) {
+      return "$" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function fmtNum(n) {
+      return Number(n).toLocaleString("es-VE", { maximumFractionDigits: 2 });
+    }
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const DEMO_DATA = {
+      ok: true,
+      album: "Polo (Mestizo) Chacon",
+      todayStr: "2026-11-26",
+      targetDate: "2026-11-26",
+      activeDates: ["2026-11-26", "2026-11-25"],
+      estadoCuenta: {
+        modoUSD: false,
+        saldoCOP: 1063296,
+        saldoUSD: 295.77,
+        refVES: 327713,
+        tasas: { copUsd: 3595, vesUsd: 1108 },
+        descuentosMascotas: [{ nombre: "Polo", descHospedaje: 0.12, descClub: 0.33 }],
+        multiplesMascotas: false,
+        pendientes: [
+          { icono: "🏨", descripcion: "Hospedaje del 23 al 26 de octubre", faltaEv: 145728, pagadoEv: 0, descPct: 0.12 },
+          { icono: "🚗", descripcion: "Traslado Ida y Vuelta del 23 de octubre", faltaEv: 21600, pagadoEv: 0, descPct: 0 },
+          { icono: "🏨", descripcion: "Hospedaje del 30 de octubre al 10 de noviembre", faltaEv: 478368, pagadoEv: 0, descPct: 0.12 },
+          { icono: "📅", descripcion: "Plan de Paseos Caninos de Noviembre", faltaEv: 288000, pagadoEv: 0, descPct: 0 },
+          { icono: "🚿", descripcion: "Baño higiénico del 10 de noviembre", faltaEv: 108000, pagadoEv: 0, descPct: 0 },
+          { icono: "🚗", descripcion: "Traslado Ida y Vuelta del 10 de noviembre", faltaEv: 21600, pagadoEv: 0, descPct: 0 }
+        ]
+      },
+      timeline: [
+        {
+          type: "report",
+          timeStr: "10:30",
+          text: "¡Hola! 🐾 <strong>Polo</strong> disfrutó muchísimo su mañana de socialización y juegos en el patio. Tomó agua, descansó tranquilo y se portó excelente con sus amigos."
+        },
+        {
+          type: "image",
+          timeStr: "11:15",
+          url: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80",
+          fallbackUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          type: "image",
+          timeStr: "14:20",
+          url: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80",
+          fallbackUrl: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    };
+
+    function obtenerDecoracionFrame(mediaIndex) {
+      const t = THEMES[currentTheme];
+      if (!t || !t.corner || !t.peeker) return { cls: "", html: "" };
+      const mod = mediaIndex % 3;
+      if (mod === 1) {
+        return { cls: "has-peeker", html: `<div class="peeker-dec">${t.peeker}</div>` };
+      }
+      const side = mod === 0 ? "right" : "left";
+      return { cls: "has-corner", html: `<div class="corner-dec ${side}">${t.corner}</div>` };
+    }
+
+    async function cargarDiario(selectedDate) {
+      const usarDemo = !APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PEGA_AQUI") || (!albumParam && !idParam);
+      if (usarDemo) {
+        const banner = document.getElementById("demoBanner");
+        banner.style.display = "block";
+        const bar = document.getElementById("demoThemeBar");
+        if (!bar.hasChildNodes()) {
+          Object.keys(THEMES).forEach(k => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "demo-theme-btn" + (k === currentTheme ? " active" : "");
+            b.dataset.theme = k;
+            b.textContent = THEMES[k].label;
+            b.onclick = () => aplicarTema(k);
+            bar.appendChild(b);
+          });
+        }
+        lastLoadedData = DEMO_DATA;
+        renderizarTodo(DEMO_DATA);
+        return;
+      }
+
+      const keyBase = idParam ? ("id_" + idParam) : albumParam;
+      const lsKey = "twd_vip_" + keyBase.toLowerCase() + "_" + (selectedDate || "latest");
+      let shownFromCache = false;
+      try {
+        const cached = localStorage.getItem(lsKey);
+        if (cached) {
+          lastLoadedData = JSON.parse(cached);
+          renderizarTodo(lastLoadedData);
+          shownFromCache = true;
+        }
+      } catch (e) {}
+
+      if (!shownFromCache) {
+        document.getElementById("timeline").innerHTML = `
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <div>Cargando diario...</div>
+          </div>`;
+      }
+
+      try {
+        let url = APPS_SCRIPT_URL + "?format=json" + (idParam ? ("&id=" + encodeURIComponent(idParam)) : ("&album=" + encodeURIComponent(albumParam)));
+        if (selectedDate) url += "&date=" + encodeURIComponent(selectedDate);
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || "No se pudo cargar el diario.");
+        try { localStorage.setItem(lsKey, JSON.stringify(data)); } catch (e) {}
+        lastLoadedData = data;
+        renderizarTodo(data);
+      } catch (err) {
+        if (!shownFromCache) {
+          document.getElementById("timeline").innerHTML = `
+            <div class="report-card" style="text-align:center;">
+              <p class="report-text">No pudimos cargar el diario en este momento. Intenta recargar la página en unos segundos 🐾</p>
+            </div>`;
+        }
+      }
+    }
+
+    function renderizarTodo(data) {
+      document.title = `${data.album} - Diario VIP`;
+      document.getElementById("subtitle").textContent = `La historia de ${data.album}`;
+
+      const sel = document.getElementById("historyDate");
+      sel.innerHTML = "";
+      if (!data.activeDates || data.activeDates.length === 0) {
+        sel.innerHTML = `<option value="${data.todayStr}">Hoy (Sin registros)</option>`;
+      } else {
+        data.activeDates.forEach(dStr => {
+          const [y, m, d] = dStr.split("-");
+          const display = `${d}/${m}/${y}`;
+          const label = dStr === data.todayStr ? `Hoy (${display})` : display;
+          const opt = document.createElement("option");
+          opt.value = dStr;
+          opt.textContent = label;
+          if (dStr === data.targetDate) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      renderizarCuenta(data.estadoCuenta);
+
+      const tl = document.getElementById("timeline");
+      if (!data.timeline || data.timeline.length === 0) {
+        tl.innerHTML = `
+          <div style="text-align:center; padding: 36px 20px;">
+            <h3 style="color:#888; font-weight:600; margin-bottom:6px;">No hay registros 🐾</h3>
+            <p style="color:#777; margin:0;">No encontramos reportes ni fotos para este día.</p>
+          </div>`;
+        return;
+      }
+
+      tl.innerHTML = "";
+      let mediaCount = 0;
+
+      data.timeline.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "feed-item";
+
+        if (item.type === "report") {
+          div.innerHTML = `
+            <div class="time-badge">🤖 ${escapeHtml(item.timeStr)}</div>
+            <div class="report-card"><p class="report-text">${item.text}</p></div>`;
+        } else if (item.type === "image") {
+          const deco = obtenerDecoracionFrame(mediaCount++);
+          const imgUrl = escapeHtml(item.url);
+          const zoomUrl = escapeHtml(item.zoomUrl || item.url);
+          const fbUrl = escapeHtml(item.fallbackUrl || item.url);
+          div.innerHTML = `
+            <div class="time-badge">📸 ${escapeHtml(item.timeStr)}</div>
+            <div class="media-frame ${deco.cls}">
+              ${deco.html}
+              <div class="photo-wrap" onclick="abrirZoom('${zoomUrl}')">
+                <img src="${imgUrl}" loading="lazy" alt="Foto de mascota" onerror="this.onerror=null;this.src='${fbUrl}';">
+                <span class="zoom-hint">🔍 Tocar para ampliar</span>
+              </div>
+            </div>`;
+        } else if (item.type === "video") {
+          const deco = obtenerDecoracionFrame(mediaCount++);
+          const vidId = "vid_" + idx;
+          div.innerHTML = `
+            <div class="time-badge">🎥 ${escapeHtml(item.timeStr)}</div>
+            <div class="media-frame ${deco.cls}">
+              ${deco.html}
+              <div class="video-card" id="${vidId}">
+                <video controls playsinline webkit-playsinline preload="metadata" poster="${escapeHtml(item.posterUrl || "")}"
+                  onerror="fallbackVideo('${vidId}', '${escapeHtml(item.previewUrl)}')">
+                  <source src="${escapeHtml(item.streamUrl)}" type="video/mp4">
+                </video>
+              </div>
+            </div>`;
+        }
+        tl.appendChild(div);
+      });
+    }
+
+    function fallbackVideo(containerId, previewUrl) {
+      const el = document.getElementById(containerId);
+      if (!el || !previewUrl) return;
+      el.innerHTML = `<div class="video-fallback-wrap"><iframe src="${previewUrl}" allow="autoplay" allowfullscreen></iframe></div>`;
+    }
+
+    function renderizarCuenta(ec) {
+      const container = document.getElementById("accountContainer");
+      if (!ec) { container.innerHTML = ""; return; }
+
+      const tieneDeuda = ec.modoUSD ? (ec.saldoUSD >= 0.5) : (ec.saldoCOP > 1000);
+      const tieneFavor = ec.modoUSD ? (ec.saldoUSD <= -0.5) : (ec.saldoCOP < -1000);
+
+      let montoPrincipal = "";
+      let refsTexto = "";
+      if (tieneDeuda) {
+        if (ec.modoUSD) {
+          montoPrincipal = `$${ec.saldoUSD.toFixed(2)} USD`;
+          refsTexto = `Ref. COP: ${fmtCOP(ec.saldoCOP)} COP`;
+          if (ec.refVES > 0) refsTexto += ` · Ref. Bs: ${fmtNum(ec.refVES)}`;
+        } else {
+          montoPrincipal = `${fmtCOP(ec.saldoCOP)} COP`;
+          refsTexto = `Ref. USD: $${Math.max(0, ec.saldoUSD).toFixed(2)}`;
+          if (ec.refVES > 0) refsTexto += ` · Ref. Bs: ${fmtNum(ec.refVES)}`;
+        }
+        refsTexto += ` · Tasa: ${fmtNum(ec.tasas.copUsd)}`;
+      } else if (tieneFavor) {
+        const fav = ec.modoUSD ? `$${Math.abs(ec.saldoUSD).toFixed(2)} USD` : `${fmtCOP(Math.abs(ec.saldoCOP))} COP`;
+        montoPrincipal = `✅ Al día (Saldo a favor: ${fav})`;
+      } else {
+        montoPrincipal = "✅ ¡Tu cuenta está al día!";
+      }
+
+      let benefitsHtml = "";
+      if (ec.descuentosMascotas && ec.descuentosMascotas.length > 0) {
+        const pills = [];
+        const showName = ec.descuentosMascotas.length > 1;
+        ec.descuentosMascotas.forEach(m => {
+          const pref = showName ? `${escapeHtml(m.nombre)}: ` : "";
+          if (m.descHospedaje > 0) pills.push(`<span class="benefit-pill">🏨 ${pref}${Math.round(m.descHospedaje * 100)}% dto. en Hospedaje</span>`);
+          if (m.descClub > 0) pills.push(`<span class="benefit-pill">🐾 ${pref}${Math.round(m.descClub * 100)}% dto. en Club Canino y horas extra</span>`);
+        });
+        if (pills.length > 0) benefitsHtml = `<div class="benefits-row">${pills.join("")}</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="account-card ${tieneDeuda ? "" : "is-clear"}">
+          <div class="account-top">
+            <div>
+              <div class="account-label">${tieneDeuda ? "💳 Saldo pendiente en vivo" : "💳 Estado de cuenta"}</div>
+              <div class="account-amount">${montoPrincipal}</div>
+              ${refsTexto ? `<div class="account-refs">${refsTexto}</div>` : ""}
+            </div>
+            <button type="button" class="btn-descriptivo" onclick="abrirDescriptivo()">📋 Ver descriptivo</button>
+          </div>
+          ${benefitsHtml}
+        </div>`;
+
+      const list = document.getElementById("descList");
+      const totalArea = document.getElementById("descTotalArea");
+      if (tieneDeuda && ec.pendientes && ec.pendientes.length > 0) {
+        list.innerHTML = ec.pendientes.map(p => {
+          const pct = p.descPct || 0;
+          const pctTxt = Math.round(pct * 100);
+          let subHtml = "", priceHtml = "";
+          if (ec.modoUSD) {
+            priceHtml = `$${p.faltaEv.toFixed(2)} USD`;
+            if (pct > 0 && p.pagadoEv === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: $${(p.faltaEv / (1 - pct)).toFixed(2)} − ${pctTxt}% dto.</div>`;
+            else if (p.pagadoEv > 0) subHtml = `<div class="desc-partial">Abono previo: $${p.pagadoEv.toFixed(2)} USD</div>`;
+          } else {
+            priceHtml = `${fmtCOP(p.faltaEv)} COP`;
+            if (pct > 0 && p.pagadoEv === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: ${fmtCOP(Math.round(p.faltaEv / (1 - pct)))} − ${pctTxt}% dto.</div>`;
+            else if (p.pagadoEv > 0) subHtml = `<div class="desc-partial">Abono previo: ${fmtCOP(p.pagadoEv)} COP</div>`;
+          }
+          return `<li class="desc-item"><div class="desc-left">${p.icono} ${escapeHtml(p.descripcion)}${subHtml}</div><div class="desc-price">${priceHtml}</div></li>`;
+        }).join("");
+
+        totalArea.innerHTML = `
+          <div class="desc-total-box">
+            <span class="desc-total-label">Total pendiente</span>
+            <span class="desc-total-val">${montoPrincipal}</span>
+          </div>
+          <div class="desc-footer-note">${refsTexto}</div>`;
+      } else {
+        list.innerHTML = `<li class="desc-item"><div class="desc-left">🐾 No tienes servicios pendientes por cancelar. ¡Gracias por confiar en nosotros!</div></li>`;
+        totalArea.innerHTML = "";
+      }
+    }
+
+    function abrirDescriptivo() { document.getElementById("descriptivoModal").classList.add("open"); }
+    function cerrarDescriptivo(ev) {
+      const m = document.getElementById("descriptivoModal");
+      if (!ev || ev.target === m || ev.target.classList.contains("modal-close")) m.classList.remove("open");
+    }
+
+    let zoomScale = 1, panX = 0, panY = 0;
+    let isDragging = false, startX = 0, startY = 0, pinchDist = 0, lastTap = 0;
+    const lb = document.getElementById("photoLightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    const lbStage = document.getElementById("lightboxStage");
+
+    function applyTransform() { lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`; }
+    function abrirZoom(url) { zoomScale = 1; panX = 0; panY = 0; lbImg.src = url; applyTransform(); lb.classList.add("open"); }
+    function cerrarZoom() { lb.classList.remove("open"); }
+    function resetZoom() { zoomScale = 1; panX = 0; panY = 0; applyTransform(); }
+    function ajustarZoom(delta) {
+      zoomScale = Math.min(4, Math.max(1, zoomScale + delta));
+      if (zoomScale === 1) { panX = 0; panY = 0; }
+      applyTransform();
+    }
+
+    lbStage.addEventListener("click", (e) => { if (e.target === lbStage) cerrarZoom(); });
+    lbImg.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300 && e.touches.length === 0) {
+        if (zoomScale > 1) resetZoom();
+        else { zoomScale = 2.4; applyTransform(); }
+      }
+      lastTap = now; isDragging = false; pinchDist = 0;
+    });
+    lbImg.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      } else if (e.touches.length === 1 && zoomScale > 1) {
+        isDragging = true; startX = e.touches[0].clientX - panX; startY = e.touches[0].clientY - panY;
+      }
+    });
+    lbImg.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zoomScale = Math.min(4, Math.max(1, zoomScale * (dist / pinchDist)));
+        pinchDist = dist;
+        if (zoomScale === 1) { panX = 0; panY = 0; }
+        applyTransform();
+      } else if (e.touches.length === 1 && isDragging && zoomScale > 1) {
+        e.preventDefault();
+        panX = e.touches[0].clientX - startX; panY = e.touches[0].clientY - startY;
+        applyTransform();
+      }
+    }, { passive: false });
+
+    document.getElementById("historyDate").addEventListener("change", (e) => {
+      const d = e.target.value;
+      if (!d) return;
+      if (lastLoadedData && lastLoadedData.timelineByDate && lastLoadedData.timelineByDate[d]) {
+        lastLoadedData.targetDate = d;
+        lastLoadedData.timeline = lastLoadedData.timelineByDate[d];
+        renderizarTodo(lastLoadedData);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        cargarDiario(d);
+      }
+    });
+
+    aplicarTema(currentTheme);
+    cargarDiario(dateParam);
+  </script>
+</body>
+</html>
