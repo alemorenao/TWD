@@ -1099,19 +1099,23 @@
       const totalArea = document.getElementById("descTotalArea");
       if (tieneDeuda && ec.pendientes && ec.pendientes.length > 0) {
         list.innerHTML = ec.pendientes.map(p => {
-          const pct = p.descPct || 0;
+          const icono = p.icono || "🐾";
+          const desc = p.descripcion || [p.fecha, p.servicio, p.detalle].filter(Boolean).join(" · ") || "Servicio pendiente";
+          const falta = Number(p.faltaEv ?? p.pendiente ?? p.monto ?? 0);
+          const pagado = Number(p.pagadoEv ?? p.pagado ?? 0);
+          const pct = Number(p.descPct || 0);
           const pctTxt = Math.round(pct * 100);
           let subHtml = "", priceHtml = "";
           if (ec.modoUSD) {
-            priceHtml = `$${p.faltaEv.toFixed(2)} USD`;
-            if (pct > 0 && p.pagadoEv === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: $${(p.faltaEv / (1 - pct)).toFixed(2)} − ${pctTxt}% dto.</div>`;
-            else if (p.pagadoEv > 0) subHtml = `<div class="desc-partial">Abono previo: $${p.pagadoEv.toFixed(2)} USD</div>`;
+            priceHtml = `$${falta.toFixed(2)} USD`;
+            if (pct > 0 && pct < 1 && pagado === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: $${(falta / (1 - pct)).toFixed(2)} − ${pctTxt}% dto.</div>`;
+            else if (pagado > 0) subHtml = `<div class="desc-partial">Abono previo: $${pagado.toFixed(2)} USD</div>`;
           } else {
-            priceHtml = `${fmtCOP(p.faltaEv)} COP`;
-            if (pct > 0 && p.pagadoEv === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: ${fmtCOP(Math.round(p.faltaEv / (1 - pct)))} − ${pctTxt}% dto.</div>`;
-            else if (p.pagadoEv > 0) subHtml = `<div class="desc-partial">Abono previo: ${fmtCOP(p.pagadoEv)} COP</div>`;
+            priceHtml = `${fmtCOP(falta)} COP`;
+            if (pct > 0 && pct < 1 && pagado === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: ${fmtCOP(Math.round(falta / (1 - pct)))} − ${pctTxt}% dto.</div>`;
+            else if (pagado > 0) subHtml = `<div class="desc-partial">Abono previo: ${fmtCOP(pagado)} COP</div>`;
           }
-          return `<li class="desc-item"><div class="desc-left">${p.icono} ${escapeHtml(p.descripcion)}${subHtml}</div><div class="desc-price">${priceHtml}</div></li>`;
+          return `<li class="desc-item"><div class="desc-left">${icono} ${escapeHtml(desc)}${subHtml}</div><div class="desc-price">${priceHtml}</div></li>`;
         }).join("");
 
         totalArea.innerHTML = `
