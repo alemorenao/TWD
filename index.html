@@ -2,222 +2,644 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0f172a">
-  <title>Cotizador TWD — The Walking Dog</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>Diario VIP - The Walking Dog</title>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .tab-active { background: #0f172a; color: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); }
-    .tab-inactive { background: transparent; color: #475569; }
-    input[type="date"], input[type="time"], input[type="number"], select { font-size: 16px; }
+    :root {
+      --bg-main: #f4f6f8;
+      --bg-card: #ffffff;
+      --brand-primary: #cc0000;
+      --brand-secondary: #1a1a1a;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --green: #009473;
+      --frame-shadow: rgba(0, 0, 0, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px 14px 70px 14px;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Fondos suaves por temporada */
+    body.has-theme { padding-top: 44px; }
+    body.theme-navidad { background: linear-gradient(180deg, #fff9f5 0%, #f4f6f8 260px, #f2f5f9 100%); --frame-shadow: rgba(139,30,30,0.13); }
+    body.theme-fiss { background: linear-gradient(180deg, #fffdf0 0%, #f4f6f8 260px, #f3f6fb 100%); --frame-shadow: rgba(212,140,0,0.15); }
+    body.theme-sanvalentin { background: linear-gradient(180deg, #fff5f8 0%, #f7f4f6 260px, #f4f6f8 100%); --frame-shadow: rgba(214,48,104,0.15); }
+    body.theme-carnaval { background: linear-gradient(180deg, #f8f5ff 0%, #f4f6f8 260px, #f2f8ff 100%); --frame-shadow: rgba(108,92,231,0.15); }
+    body.theme-semanasanta { background: linear-gradient(180deg, #f5fbf7 0%, #f4f6f8 260px, #f7f5fc 100%); --frame-shadow: rgba(0,148,115,0.14); }
+    body.theme-halloween { background: linear-gradient(180deg, #fff7ef 0%, #f4f3f7 260px, #f3f2f6 100%); --frame-shadow: rgba(114,52,163,0.16); }
+
+    /* Guirnalda superior dinámica */
+    .top-garland {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      z-index: 500;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    body.has-theme .top-garland { display: block; }
+    .garland-wire {
+      position: absolute;
+      top: -14px;
+      left: -2%;
+      width: 104%;
+      height: 28px;
+      border-bottom: 2px solid #2d5a27;
+      border-radius: 50%;
+    }
+    body.theme-fiss .garland-wire { border-bottom-color: #d4a017; }
+    body.theme-sanvalentin .garland-wire { border-bottom-color: #e84393; }
+    body.theme-carnaval .garland-wire { border-bottom-color: #6c5ce7; }
+    body.theme-semanasanta .garland-wire { border-bottom-color: #74b9ff; }
+    body.theme-halloween .garland-wire { border-bottom-color: #4a235a; }
+
+    .garland-items {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 6px 8px 0 8px;
+    }
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      animation: twinkle 1.9s infinite ease-in-out alternate;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 5px;
+      height: 4px;
+      background: #2d5a27;
+      border-radius: 2px;
+    }
+    .pennant {
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 17px solid #f1c40f;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+    }
+    .garland-emoji {
+      font-size: 14px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14));
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.52; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Partículas suaves de fondo */
+    .particles-container {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    body.has-theme .particles-container { display: block; }
+    .particle {
+      position: absolute;
+      top: -14px;
+      animation: particleFall linear infinite;
+    }
+    @keyframes particleFall {
+      0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) translateX(20px) rotate(180deg); opacity: 0; }
+    }
+
+    .page-content { position: relative; z-index: 2; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-top: 4px;
+    }
+    .logo-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .brand-logo {
+      max-width: 128px;
+      height: auto;
+      margin-bottom: 2px;
+    }
+    .logo-badge {
+      display: none;
+      position: absolute;
+      top: -16px;
+      right: -12px;
+      width: 44px;
+      height: 44px;
+      transform: rotate(14deg);
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
+    }
+    body.has-theme .logo-badge { display: block; }
+
+    .theme-pill {
+      display: none;
+      margin: 0 auto 10px auto;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      background: #ffffff;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      width: fit-content;
+    }
+    body.has-theme .theme-pill { display: inline-block; }
+
+    h1 {
+      color: var(--brand-secondary);
+      margin: 2px 0 4px 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      margin: 0 0 16px 0;
+      font-size: 15px;
+    }
+    .date-picker-container {
+      background-color: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .date-picker-container label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-right: 8px;
+      font-weight: 600;
+    }
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .date-picker-container select {
+      background: transparent;
+      color: var(--brand-primary);
+      border: none;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 16px;
+    }
+    .select-wrapper::after {
+      content: '▼';
+      font-size: 10px;
+      color: var(--brand-primary);
+      position: absolute;
+      right: 0;
+      pointer-events: none;
+    }
+
+    /* Tarjeta de saldo en vivo */
+    .account-card {
+      background: var(--bg-card);
+      max-width: 600px;
+      margin: 0 auto 26px auto;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--brand-primary);
+    }
+    .account-card.is-clear { border-top-color: #00b894; }
+    .account-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .account-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .account-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--brand-secondary);
+      line-height: 1.15;
+    }
+    .account-card.is-clear .account-amount { color: var(--green); font-size: 18px; }
+    .account-refs { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .btn-descriptivo {
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(204,0,0,0.22);
+      transition: transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-descriptivo:active { transform: scale(0.96); }
+    .account-card.is-clear .btn-descriptivo {
+      background-color: #2d3436;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .benefits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eef0f3;
+    }
+    .benefit-pill {
+      background: #fff5f5;
+      color: #a80000;
+      border: 1px solid #ffd6d6;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Timeline */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .feed-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .time-badge {
+      background-color: var(--brand-secondary);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.14);
+      letter-spacing: 0.4px;
+    }
+    .report-card {
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      padding: 20px 22px;
+      border-left: 6px solid var(--brand-primary);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      width: 100%;
+    }
+    .report-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    /* Marcos decorativos por temporada */
+    .media-frame { position: relative; width: 100%; }
+    body.has-theme .media-frame.has-peeker { margin-top: 46px; }
+    body.has-theme .media-frame.has-corner { margin-top: 14px; }
+
+    .corner-dec {
+      position: absolute;
+      top: -26px;
+      width: 64px;
+      height: 64px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+    .corner-dec.right { right: -12px; transform: rotate(15deg); }
+    .corner-dec.left { left: -12px; transform: scaleX(-1) rotate(15deg); }
+
+    .peeker-dec {
+      position: absolute;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 156px;
+      height: 78px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
+    }
+
+    .photo-wrap {
+      position: relative;
+      width: 100%;
+      cursor: zoom-in;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px var(--frame-shadow);
+      background: #e9ecef;
+    }
+    body.has-theme .photo-wrap,
+    body.has-theme .video-card {
+      border: 3px solid #ffffff;
+    }
+    .photo-wrap img { display: block; width: 100%; height: auto; object-fit: cover; }
+    .zoom-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(26,26,26,0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .video-card {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px var(--frame-shadow);
+      background: #000;
+    }
+    .video-card video { display: block; width: 100%; max-height: 72vh; background: #000; outline: none; }
+    .video-fallback-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; }
+    .video-fallback-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* Modal Descriptivo */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 9000;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      border-radius: 22px;
+      padding: 22px 20px;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eef0f3;
+      padding-bottom: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--brand-secondary); margin: 0; }
+    .modal-close {
+      background: #f1f2f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .desc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .desc-item {
+      background: #f8f9fb;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .desc-left { font-size: 14px; color: var(--text-main); line-height: 1.4; }
+    .desc-sub { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 3px; }
+    .desc-partial { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .desc-price { font-size: 14px; font-weight: 800; color: var(--brand-secondary); white-space: nowrap; text-align: right; }
+    .desc-total-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px dashed #e2e6ea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .desc-total-label { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+    .desc-total-val { font-size: 20px; font-weight: 800; color: var(--brand-primary); }
+    .desc-footer-note { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
+
+    /* Lightbox Zoom */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.94);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .lightbox-stage img {
+      max-width: 96vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      transition: transform 0.12s ease-out;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-origin: center center;
+    }
+    .lightbox-bar { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10001; }
+    .lb-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .loader-box { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+    .spinner {
+      width: 34px; height: 34px;
+      border: 4px solid #e1e4e8; border-top-color: var(--brand-primary);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .demo-banner {
+      max-width: 600px;
+      margin: 0 auto 14px auto;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #795548;
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-align: center;
+    }
+    .demo-theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .demo-theme-btn {
+      border: 1px solid #e0c97f;
+      background: #ffffff;
+      color: #5d4037;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-theme-btn.active {
+      background: var(--brand-primary);
+      color: #fff;
+      border-color: var(--brand-primary);
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-10">
+<body>
+  <div class="top-garland" id="topGarland" aria-hidden="true">
+    <div class="garland-wire"></div>
+    <div class="garland-items" id="garlandItems"></div>
+  </div>
+  <div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
 
-  <header class="bg-slate-900 text-white px-4 pt-4 pb-5 shadow-md">
-    <div class="max-w-md mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-xl font-bold shadow-sm">🐾</div>
-        <div>
-          <h1 class="text-base font-bold leading-tight">Cotizador TWD</h1>
-          <p class="text-xs text-slate-300">The Walking Dog · Atención al Cliente</p>
-        </div>
-      </div>
-      <button id="btnToggleTasas" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-slate-200 font-medium">
-        Tasas ▾
-      </button>
+  <div class="page-content">
+    <div id="demoBanner" class="demo-banner" style="display:none;">
+      <div>Vista de demostración (Polo). Prueba aquí los <strong>temas automáticos del año</strong>:</div>
+      <div class="demo-theme-bar" id="demoThemeBar"></div>
     </div>
 
-    <div id="panelTasas" class="hidden max-w-md mx-auto mt-3 pt-3 border-t border-slate-800 grid grid-cols-2 gap-2.5">
-      <div>
-        <label class="block text-[11px] text-slate-400 mb-1" for="tasaCopUsd">Tasa COP / USD</label>
-        <input id="tasaCopUsd" type="number" step="1" min="1" value="3490" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+    <div class="header">
+      <div class="logo-wrap">
+        <img src="https://i.postimg.cc/VNhnLzX7/Logo-designer.png" alt="The Walking Dog Logo" class="brand-logo">
+        <div class="logo-badge" id="logoBadge" aria-hidden="true"></div>
       </div>
-      <div>
-        <label class="block text-[11px] text-slate-400 mb-1" for="tasaVesUsd">Tasa Bs / USD</label>
-        <input id="tasaVesUsd" type="number" step="0.1" min="1" value="1090" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+      <h1>Diario VIP</h1>
+      <div class="theme-pill" id="themePill"></div>
+      <p id="subtitle" class="subtitle">Cargando historia...</p>
+      <div class="date-picker-container">
+        <label for="historyDate">📅 Ver día:</label>
+        <div class="select-wrapper">
+          <select id="historyDate"></select>
+        </div>
       </div>
     </div>
-  </header>
 
-  <main class="max-w-md mx-auto px-3.5 -mt-3 space-y-3.5">
+    <div id="accountContainer"></div>
 
-    <!-- Selector de servicio -->
-    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5">
-      <button id="tabClub" type="button" class="tab-active py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
-        <span>🐶</span><span>Club Canino</span>
-      </button>
-      <button id="tabHosp" type="button" class="tab-inactive py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
-        <span>🏨</span><span>Hospedaje</span>
-      </button>
+    <div id="timeline" class="timeline-container">
+      <div class="loader-box">
+        <div class="spinner"></div>
+        <div>Cargando reportes, fotos y saldo en vivo...</div>
+      </div>
     </div>
+  </div>
 
-    <!-- Selector de Perro Inscrito -->
-    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2 relative">
-      <div class="flex items-center justify-between">
-        <label class="text-xs font-bold uppercase tracking-wider text-slate-400" for="buscadorPerro">Perro inscrito (opcional)</label>
-        <button id="btnLimpiarPerro" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700">Limpiar ✕</button>
+  <!-- Modal Descriptivo -->
+  <div id="descriptivoModal" class="modal-overlay" onclick="cerrarDescriptivo(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 Descriptivo de servicios</h3>
+        <button type="button" class="modal-close" onclick="cerrarDescriptivo(event)">✕</button>
       </div>
-      <div class="relative">
-        <input id="buscadorPerro" type="text" autocomplete="off" placeholder="Buscar por nombre, raza o dueño (ej. Theo, Kira)..." class="w-full border border-slate-300 rounded-xl pl-3 pr-8 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        <div id="listaPerros" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto z-30 divide-y divide-slate-100"></div>
-      </div>
-      <div id="perroSeleccionadoInfo" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-1"></div>
-    </section>
+      <ul id="descList" class="desc-list"></ul>
+      <div id="descTotalArea"></div>
+    </div>
+  </div>
 
-    <!-- Formulario Club Canino -->
-    <section id="secClub" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Datos del día</span>
-        <span id="badgeNavClub" class="hidden text-[11px] font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">🎄 Tarifa Navideña</span>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubFecha">Fecha de asistencia</label>
-        <input id="clubFecha" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubHoraIni">Hora entrada</label>
-          <input id="clubHoraIni" type="time" value="13:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubHoraFin">Hora salida</label>
-          <input id="clubHoraFin" type="time" value="17:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubTipoCliente">Tipo de cliente</label>
-          <select id="clubTipoCliente" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-            <option value="eventual">Eventual (+25% Nav.)</option>
-            <option value="recurrente">Recurrente activo (+20% Nav.)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubDescPct">% Descuento plan</label>
-          <input id="clubDescPct" type="number" min="0" max="100" step="1" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-      </div>
-
-      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
-        <span class="text-sm font-medium text-slate-700">2do hermano mismo día (-10%)</span>
-        <input id="clubHermano" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
-      </label>
-    </section>
-
-    <!-- Formulario Hospedaje -->
-    <section id="secHosp" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Fechas de estadía</span>
-        <span id="badgeNavHosp" class="hidden text-[11px] font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">🎄 Incluye noches $72k</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospFechaIni">Fecha ingreso</label>
-          <input id="hospFechaIni" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospFechaFin">Fecha salida</label>
-          <input id="hospFechaFin" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospHoraFin">Hora check-out</label>
-          <input id="hospHoraFin" type="time" value="10:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospDescPct">% Descuento Hosp.</label>
-          <input id="hospDescPct" type="number" min="0" max="100" step="1" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-        </div>
-      </div>
-
-      <div class="space-y-2 pt-0.5">
-        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
-          <span class="text-sm font-medium text-slate-700">Tiene traslado de vuelta (sin hora extra)</span>
-          <input id="hospTraslado" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
-        </label>
-        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
-          <span class="text-sm font-medium text-slate-700">2do hermano mismo día (-10%)</span>
-          <input id="hospHermano" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
-        </label>
-      </div>
-    </section>
-
-    <!-- Resultado -->
-    <section class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
-      <div class="flex items-baseline justify-between">
-        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total estimado</span>
-        <span id="resModoTag" class="text-[11px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-medium">Modo COP</span>
-      </div>
-
-      <div>
-        <div id="resTotalCop" class="text-3xl font-extrabold tracking-tight text-amber-400">$0 COP</div>
-        <div id="resRefs" class="text-xs text-slate-300 mt-1">Ref. USD: $0.00 | Ref. Bs: 0,0</div>
-      </div>
-
-      <div id="resDesglose" class="bg-slate-800/80 rounded-xl p-3 text-xs text-slate-200 space-y-1.5 border border-slate-700/60"></div>
-
-      <button id="btnCopiar" type="button" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
-        <span>📋</span><span>Copiar presupuesto para WhatsApp</span>
-      </button>
-    </section>
-
-    <!-- Ejemplos rápidos -->
-    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
-      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pruebas rápidas (1 toque)</p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-preset="club_nav_ev" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Club 4h Nav. Eventual</button>
-        <button type="button" data-preset="club_nav_rec" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Club Theo 23% Nav.</button>
-        <button type="button" data-preset="hosp_nav" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Hosp. 4n Navidad</button>
-        <button type="button" data-preset="hosp_largo" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Hosp. 45n (1 dic–15 ene)</button>
-      </div>
-    </section>
-
-  </main>
-
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
-    ¡Presupuesto copiado para WhatsApp!
+  <!-- Lightbox Zoom -->
+  <div id="photoLightbox" class="lightbox">
+    <div class="lightbox-bar">
+      <button type="button" class="lb-btn" onclick="ajustarZoom(-0.5)">−</button>
+      <button type="button" class="lb-btn" onclick="resetZoom()">100%</button>
+      <button type="button" class="lb-btn" onclick="ajustarZoom(0.5)">+</button>
+      <button type="button" class="lb-btn" onclick="cerrarZoom()">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="Foto ampliada">
+    </div>
   </div>
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN CENTRAL (Fácil de modificar si cambian tarifas o fechas)
+    // CONFIGURACIÓN PRINCIPAL
     // =========================================================================
-    const TARIFAS = {
-      NAV_INICIO: "2026-12-15",
-      NAV_FIN: "2027-01-04",
-      CLUB_TRAMO_1_4: 7200,
-      CLUB_TRAMO_5_8: 3600,
-      CLUB_TRAMO_9_MAS: 1800,
-      CLUB_GRACIA_MIN: 30,
-      CLUB_NAV_EVENTUAL_MULT: 1.25,    // +25%
-      CLUB_NAV_RECURRENTE_MULT: 1.20,  // +20%
-      HOSP_NOCHE_1: 57600,
-      HOSP_NOCHE_2: 54000,
-      HOSP_NOCHE_3: 50400,
-      HOSP_NOCHE_4_MAS: 46800,
-      HOSP_NAVIDAD_NOCHE: 72000,       // $20 x 3.600
-      HOSP_RECARGO_DOMINGO: 14400,
-      HOSP_MAX_NOCHES_DOMINGO: 30,     // >30 noches no cobra domingos
-      HOSP_CHECKOUT_MIN: 10 * 60,      // 10:00 AM
-      HOSP_CHECKOUT_GRACIA: 30,        // hasta 10:30 AM
-      HOSP_HORA_EXTRA: 4000,
-      DESC_HERMANO: 0.10
-    };
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT_KthBXhF_gOeSLJAffc8Jq_LyLOkfAwc2TXRFEED2IT6-2ylG5xSodWzOdt0CEsG_w/exec";
+    // "auto" cambia solo según el calendario (FISS, San Valentín, Carnaval, Semana Santa, Halloween, Navidad).
+    // También puedes forzar uno fijo: "navidad", "fiss", "sanvalentin", "carnaval", "semanasanta", "halloween", "clasico"
+    const TEMA_CONFIG = "auto";
 
-    const MASCOTAS_TWD = [{"id":"2","n":"Alaska","r":"Pastor Alemán","c":"Mariangel Stehlik","dc":0,"dh":0,"s":""},{"id":"cc52a0b5","n":"Althom","r":"Pastor Belga Malinois","c":"Genesis Garcia","dc":0,"dh":0,"s":""},{"id":"1","n":"Apolo","r":"Pug","c":"Stephani Rangel","dc":0,"dh":0,"s":""},{"id":"3","n":"Apolo","r":"Husky Siberiano","c":"Enggie Vera","dc":0,"dh":0,"s":""},{"id":"89f411b2","n":"Apolo","r":"Rottweiler","c":"Yanecsa","dc":0,"dh":0,"s":""},{"id":"a6d48b00","n":"Apolo","r":"Beagle","c":"Yari","dc":0,"dh":0,"s":""},{"id":"41c6a957","n":"Apolo","r":"Golden Retriever","c":"Lizbeth Tovar","dc":23,"dh":7,"s":""},{"id":"a43547b8","n":"Apolo","r":"Bulldog Francés","c":"Sofi","dc":0,"dh":0,"s":""},{"id":"7d1d771a-e831-41ba-a9e6-3da8c0a03d4a","n":"Apolo","r":"Poodle","c":"Yarhemi Salazar","dc":0,"dh":0,"s":""},{"id":"4","n":"Aria","r":"Yorkshire Terrier","c":"Stephany Hinojosa","dc":0,"dh":0,"s":""},{"id":"5","n":"Aria","r":"Bull Terrier","c":"Marjorie Mattutat","dc":0,"dh":0,"s":""},{"id":"38dec3e5-d332-4153-a09b-049e11751bf3","n":"Aspen","r":"Pastor australiano","c":"Ananda Vasquez","dc":0,"dh":0,"s":""},{"id":"6","n":"Atenea","r":"Mestizo","c":"Karina Abreu","dc":23,"dh":7,"s":""},{"id":"4c477c21-2138-4776-9371-79f0db5936e8","n":"Atenea","r":"Rottweiler","c":"Mariana Sanchez","dc":0,"dh":0,"s":""},{"id":"660970ed","n":"Atenea Bebe","r":"Mestizo","c":"Yurli Garcia","dc":0,"dh":0,"s":""},{"id":"79d4cebf","n":"Athena","r":"Bulldog Francés","c":"Mayersit Alejandra","dc":0,"dh":0,"s":""},{"id":"aaea604b-a251-4309-aa70-f9f8c8b2b495","n":"Atlas","r":"Pitbull","c":"María Colina","dc":0,"dh":0,"s":""},{"id":"35785c8b","n":"Aurora","r":"5776cd57-7829-4769-939b-df64ea28a54f","c":"Oscar Lopez","dc":0,"dh":0,"s":"Niño"},{"id":"18ab922d-ea94-4ead-b00e-20a1271bc472","n":"Axi","r":"Yorkshire terrier standard","c":"Juan Manuel Zambrano","dc":0,"dh":0,"s":""},{"id":"8f5c77bd","n":"Bailey","r":"Poodle","c":"Daniela Carrero","dc":0,"dh":0,"s":""},{"id":"89f80151","n":"Barrido de Patio Principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"5f93341b","n":"Barrido despeje y limpieza de patio trasero","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"652e0599-4232-49e0-aba9-1cdcaadef266","n":"Bella","r":"Cocker","c":"Rosa Hernández","dc":0,"dh":0,"s":""},{"id":"690569d2-0680-4c9d-9486-f255e0ee60c8","n":"Bella","r":"Bulldog francés","c":"Jeckson Delgado","dc":0,"dh":0,"s":""},{"id":"b97b5481","n":"Benji","r":"Schnauzer","c":"Gaydee Shaiabwkw","dc":0,"dh":0,"s":""},{"id":"17303085-72f7-4938-bfdb-b1dfb9e0471f","n":"Benji","r":"Bulldog inglés","c":"Paola Arcilagos","dc":0,"dh":0,"s":""},{"id":"2444831f-f9a3-4c3f-81af-5b6a177cfeb5","n":"Benji","r":"Border collie","c":"Odaliz Figueroa","dc":0,"dh":0,"s":""},{"id":"441738be","n":"Billy","r":"Pug","c":"Katherine","dc":0,"dh":0,"s":""},{"id":"b50a3df1","n":"Blacky","r":"Shih Tzu","c":"Jaquelin","dc":0,"dh":0,"s":""},{"id":"2aec0dcb-2b6b-4971-97d0-80f786bb8bf9","n":"Blondie","r":"Poddle","c":"Wi Andreina Torres","dc":0,"dh":0,"s":""},{"id":"a6d86386","n":"Bolt","r":"Pomerania","c":"","dc":0,"dh":0,"s":""},{"id":"6ea8bbd4","n":"Bongo Ramón","r":"Erizo Africano","c":"Valeria Guerra","dc":0,"dh":0,"s":""},{"id":"7","n":"Bruno","r":"Doberman","c":"","dc":0,"dh":0,"s":""},{"id":"a68d569e","n":"Bruno","r":"Mestizo","c":"Annie","dc":0,"dh":0,"s":"Lobo"},{"id":"ebb61387","n":"Bruno","r":"Salchicha","c":"Marisela Jimenez Nava","dc":0,"dh":0,"s":""},{"id":"4b46bbc9-7cc7-4e58-a79e-aa7a3ae57064","n":"Bruno","r":"Chihuahua Pelo Largo","c":"David Festa","dc":0,"dh":0,"s":""},{"id":"dc0377b4-b3af-4ffd-a9ed-4fa68da901f4","n":"Bruno Rico","r":"Beagle","c":"Luis Rico","dc":13,"dh":2,"s":""},{"id":"04bcc5a0","n":"Bush","r":"Cocker Spaniel","c":"Marcos Fortoul","dc":0,"dh":0,"s":"Sacar la basura"},{"id":"074965b0","n":"Cacao","r":"Border Collie","c":"Dueño Decacao","dc":0,"dh":0,"s":""},{"id":"8","n":"Canela","r":"Golden Doodle","c":"Lucymar Guerrero","dc":0,"dh":0,"s":""},{"id":"c0b112ff-9a9c-4f02-b5f7-61efcb600b6c","n":"Canela","r":"French poodle mini toys","c":"Jacqueline De Carvalho","dc":0,"dh":0,"s":"YOGUI"},{"id":"cdbd3f70","n":"Canelo","r":"Basenji","c":"Betlehem Molina","dc":0,"dh":0,"s":""},{"id":"56a6f3d9-3058-4b76-954c-c2f1fbb13d93","n":"Channel","r":"Pug","c":"Stephany Diaz","dc":0,"dh":0,"s":""},{"id":"97189cd4","n":"Chase","r":"Akita Americano","c":"Josue","dc":0,"dh":0,"s":""},{"id":"9","n":"Chiqui","r":"Bulldog Francés","c":"Karina","dc":23,"dh":7,"s":""},{"id":"3eae80c8","n":"Chiqui","r":"Yorkshire Terrier","c":"Yolimar Parra","dc":0,"dh":0,"s":""},{"id":"3923a5ca","n":"Chispas","r":"Mestizo","c":"Claudia Manotas y Chispas","dc":13,"dh":5,"s":"Manotas"},{"id":"10","n":"Chloe","r":"Border Collie","c":"Nathalie Ramirez","dc":33,"dh":12,"s":"Milo"},{"id":"f16538ad","n":"Chloe Lassie","r":"Rough Collie","c":"Laura","dc":0,"dh":0,"s":""},{"id":"f8865ecf","n":"Coco","r":"Bulldog Francés","c":"Andrea Mejía","dc":0,"dh":0,"s":""},{"id":"679b9fd1-d141-454b-a4b8-d77f81478763","n":"Coco","r":"Yorkshire Terrier","c":"Teresa Valero","dc":0,"dh":0,"s":""},{"id":"216f3129","n":"Coki","r":"Mestizo","c":"Mariana Castro","dc":0,"dh":0,"s":""},{"id":"516125ac-e79c-4296-a4a0-9d10baa78234","n":"Cooper","r":"Terrier Escocés","c":"Ana Cecilia Vega Padilla","dc":0,"dh":0,"s":""},{"id":"92dad0ee-5301-4d12-a9a2-a9f63adc840f","n":"Coqueta","r":"Mestiza","c":"ANGELA PEÑA","dc":0,"dh":0,"s":""},{"id":"11","n":"Dacota","r":"Pitbull","c":"Camila Gomez","dc":13,"dh":5,"s":""},{"id":"12","n":"Dali","r":"Labrador Retriever","c":"Isabella Sánchez","dc":0,"dh":0,"s":""},{"id":"5d2c13de","n":"Desmalezar patio principal y zona de piedras grandes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"da0381c6","n":"Despeje y Barrido de Escaleras","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"bbad8a79","n":"Despeje y Peinado de Arena","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"35d816be","n":"Despeje zona de piedras y barrido de grama artificial y cuadro de cemento","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"71ace1d3","n":"Dibu","r":"Beagle","c":"Maria Gabriela Mijares","dc":0,"dh":0,"s":""},{"id":"5e0d6ff4","n":"Dollar","r":"Pitbull","c":"Dalia Gabriela","dc":0,"dh":0,"s":""},{"id":"02ea1a46","n":"Donald","r":"Cocker Spaniel","c":"Giovanna Cardenas","dc":0,"dh":0,"s":""},{"id":"eada1e78","n":"Emma","r":"Beagle","c":"Dueños Emma","dc":0,"dh":0,"s":""},{"id":"0d027e4f","n":"Enzo","r":"Golden Doodle","c":"Monica Amaya","dc":13,"dh":5,"s":""},{"id":"b09e316e","n":"Eros","r":"Golden Retriever","c":"Alondra Rangel","dc":0,"dh":0,"s":""},{"id":"ff5aaa07-ed72-43dd-a1e6-92636d37c7f1","n":"Eros","r":"Dalmata","c":"Yeinsson Gabriel Ruíz Cegarra","dc":0,"dh":0,"s":""},{"id":"5b869564","n":"Eros","r":"Pug","c":"","dc":0,"dh":0,"s":""},{"id":"22a64a29","n":"Eva","r":"Mestizo","c":"Yulianna Rodriguez","dc":0,"dh":0,"s":""},{"id":"6c20a476","n":"Fiona","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Trueno"},{"id":"4eefde55-1b89-4549-980b-4fb64f509f9d","n":"Firulais","r":"Mestizo","c":"Eymar Sánchez","dc":0,"dh":0,"s":""},{"id":"13","n":"Flicka","r":"Pastor Alemán","c":"Ydnar Morejón","dc":13,"dh":5,"s":""},{"id":"fc29493d","n":"Francia","r":"Salchicha","c":"Angelina dueña de Francia","dc":0,"dh":0,"s":""},{"id":"39df58c5-8286-4dda-bd62-29b8d97cc02e","n":"Frank","r":"Pug","c":"Yeidy Sierra","dc":0,"dh":0,"s":""},{"id":"14","n":"Frida","r":"Dogo Argentino","c":"Rafael","dc":0,"dh":0,"s":""},{"id":"03ae2803","n":"Gaia","r":"Pitbull","c":"Daniela Pereira","dc":0,"dh":0,"s":""},{"id":"121bdb1b","n":"Ganesho","r":"Golden Retriever","c":"Deynny Hussein","dc":0,"dh":0,"s":""},{"id":"15","n":"Gannicus","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Ragnar"},{"id":"cfa8c0f5-c90c-470a-8926-95c7f82347c9","n":"Glass","r":"Mestizo","c":"Eddy Torres","dc":0,"dh":0,"s":""},{"id":"7a173f83-f0e3-409f-943e-daeb2df2e628","n":"Haaland","r":"Pastor belga Malinois","c":"Camila Fajardo","dc":0,"dh":0,"s":"Luna"},{"id":"e9831377-8aae-4980-93ae-a03bde991353","n":"Hachi","r":"Husky siberiano","c":"Natalia Escalante","dc":0,"dh":0,"s":""},{"id":"ab19e05d","n":"Hank","r":"Labrador Retriever","c":"Nubia Pernia","dc":0,"dh":0,"s":""},{"id":"16","n":"Hera","r":"Pastor Ganadero Australiano","c":"Maria Jose Sanchez Hernández","dc":0,"dh":0,"s":""},{"id":"6685bdc2","n":"Horus","r":"Pomerania","c":"Jenny Mora","dc":0,"dh":0,"s":""},{"id":"e0d818ff","n":"Hunter","r":"Pitbull","c":"Francia","dc":0,"dh":0,"s":""},{"id":"d66ddbca","n":"Ice Bear","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Snow"},{"id":"88cde685","n":"Indiana","r":"Schnauzer","c":"Sonia Perez","dc":0,"dh":0,"s":""},{"id":"1a0c8bea","n":"Jeff","r":"Salchicha","c":"Angi Nikol","dc":0,"dh":0,"s":""},{"id":"eec785fc","n":"Kai","r":"Shih Tzu","c":"Julian Contreras","dc":0,"dh":0,"s":""},{"id":"6b3ad69d-11b9-4f1d-a286-21ab925e70d5","n":"Kai","r":"Husky","c":"Dianela Moncada","dc":0,"dh":0,"s":""},{"id":"17","n":"Kalha","r":"Malamute de Alaska","c":"Miriam Guevara","dc":23,"dh":11,"s":"Nala"},{"id":"a4cb2d28","n":"Kiara","r":"Rottweiler","c":"","dc":0,"dh":0,"s":""},{"id":"efaa1d50-a7a1-49ab-8138-d8553e6e7eba","n":"Kike","r":"Beagle Lemon","c":"Dayana Mora","dc":0,"dh":0,"s":""},{"id":"2132e3a1-e754-48cc-ab28-4f04cf01c387","n":"Kiko","r":"Mestizo","c":"Maria Garcia","dc":0,"dh":0,"s":""},{"id":"18","n":"Kira","r":"Whippet","c":"Carmen Ochoa Melgarejo","dc":13,"dh":5,"s":""},{"id":"a37e2fac","n":"Kira","r":"Border Collie","c":"Nathy Bohorquez","dc":33,"dh":12,"s":""},{"id":"225425b0","n":"Kira","r":"Husky Siberiano","c":"Alvaro Peña","dc":0,"dh":0,"s":""},{"id":"b0259392-c0d8-4974-90d6-9b2e74057275","n":"Kira","r":"Husky Siberiano","c":"Carlos Sosa","dc":0,"dh":0,"s":""},{"id":"785cb8eb","n":"Kira Businaro","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"19","n":"Koda","r":"Husky Siberiano","c":"Juan Miguel Contreras","dc":23,"dh":7,"s":""},{"id":"3ed89034","n":"Koda Hembra","r":"Mestizo","c":"Santiago Rueda","dc":0,"dh":0,"s":""},{"id":"21b6dca1-9009-45eb-8bc0-0fa98ca56926","n":"Kurama","r":"Pitbull Terrier","c":"María Briceño","dc":0,"dh":0,"s":""},{"id":"d5ddae50","n":"Kylo Ren","r":"Bulldog Francés","c":"Oscar Sánchez","dc":0,"dh":0,"s":""},{"id":"e6c075ba-2678-49a7-9758-e966f1a899ea","n":"Kyra Lulú","r":"Schnauzer Mini","c":"Gloria Carolina Salazar Herrera","dc":0,"dh":0,"s":""},{"id":"84f65908","n":"Leo","r":"Mestizo","c":"Mariangeles Moreno","dc":0,"dh":0,"s":""},{"id":"ebe8aecd","n":"Lilo","r":"Labrador Retriever","c":"Lisseth Colmenares","dc":0,"dh":0,"s":""},{"id":"dcde06a8","n":"Limpieza de areas comunes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"646f3107","n":"Limpieza de baño Principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"eb97be8f","n":"Limpieza de cuarto anexo","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"5de32796","n":"Limpieza de espacios y kennels utilizados","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"ae88cdc0","n":"Limpieza de las Gavetas de la cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"7f834e78","n":"Limpieza de Nevera y Microondas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"92a11226","n":"Limpieza de orines en patio principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"d35cd01a","n":"Limpieza de ventanas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"91bf17c2","n":"Limpieza del A","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"1e8b1d52","n":"Limpieza y despeje de cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"859b0e40","n":"Llenar pipotes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"3c48308b","n":"Lobo","r":"Mestizo","c":"Annie","dc":0,"dh":0,"s":"Bruno"},{"id":"75706d79","n":"Lola","r":"Sabueso Fino Colombiano","c":"Maria Jose Torres","dc":23,"dh":7,"s":""},{"id":"39a6dba7","n":"Lorenzo","r":"Pastor Alemán","c":"Sara Colmenares","dc":0,"dh":0,"s":""},{"id":"20","n":"Lucca","r":"Pomerania","c":"","dc":0,"dh":0,"s":""},{"id":"21","n":"Lucky","r":"Shih Tzu","c":"Maria Auxiliadora Mendez","dc":0,"dh":0,"s":""},{"id":"f4e83660","n":"Luke","r":"Mestizo","c":"Daniel Becerra","dc":0,"dh":0,"s":""},{"id":"06030325-27bd-401f-98fb-b0b434acaf03","n":"Luna","r":"Yorkshire terrier","c":"Camila Fajardo","dc":0,"dh":0,"s":"Haaland"},{"id":"23","n":"Manotas","r":"Mestizo","c":"Claudia Manotas y Chispas","dc":13,"dh":5,"s":"Chispas"},{"id":"22","n":"Mateo","r":"Mestizo","c":"Belkis Moreno","dc":0,"dh":0,"s":""},{"id":"d87f9661","n":"Max","r":"Beagle","c":"Mama de max beagle","dc":0,"dh":0,"s":""},{"id":"72da04e7","n":"Max","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Mia, Toby"},{"id":"8c282d39","n":"Max","r":"Golden Retriever","c":"Keila Muñoz","dc":0,"dh":0,"s":""},{"id":"39457524","n":"Max Alejandro","r":"Beagle","c":"Carla Saenz","dc":0,"dh":0,"s":""},{"id":"f2f752d2","n":"Max Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Mia Copete"},{"id":"f008d765","n":"Max Gran Danes","r":"Gran danes","c":"Gregorio Freites","dc":0,"dh":0,"s":""},{"id":"3ec5bb63","n":"Max Rey","r":"Mestizo","c":"Thais Guerrero","dc":13,"dh":2,"s":""},{"id":"24","n":"Maxi","r":"Golden Retriever","c":"","dc":0,"dh":0,"s":""},{"id":"a90125d9","n":"Maximiliano","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Mia"},{"id":"8e48d7fc","n":"Maya","r":"Pomerania","c":"Dueños de Maya","dc":0,"dh":0,"s":""},{"id":"ad94b589","n":"Melman","r":"Cocker Spaniel","c":"Cecilia Pollero","dc":0,"dh":0,"s":""},{"id":"ff087fe6","n":"Mia","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Pantera"},{"id":"2acee47e","n":"Mia","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Toby"},{"id":"51fa7a07","n":"Mia","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Maximiliano"},{"id":"9b1ed117-6213-47f7-96a9-815ff7b3c54d","n":"Mia","r":"Pomeranian mix","c":"Mariangel Paz","dc":23,"dh":7,"s":""},{"id":"781a45ef","n":"Mia Chihuahua","r":"Mestizo","c":"Yusbely Morales","dc":0,"dh":0,"s":""},{"id":"799cac66","n":"Mia Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Max Copete"},{"id":"14ed5130-62f6-46fc-863e-03de1e5dffad","n":"Mila","r":"Mestiza","c":"Edwuard Rodríguez","dc":0,"dh":0,"s":""},{"id":"25","n":"Milo","r":"Rough Collie","c":"Nathalie Ramirez","dc":33,"dh":12,"s":"Chloe"},{"id":"26","n":"Nala","r":"Mestizo","c":"Miriam Guevara","dc":23,"dh":5,"s":"Kalha"},{"id":"275c93d5","n":"Nala","r":"Husky Siberiano","c":"Maria de los Ángeles Materan","dc":0,"dh":0,"s":""},{"id":"9ca7b86d","n":"Nala","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Pascal"},{"id":"c138b15d-8349-41eb-af80-b7d4f9092d98","n":"Nala","r":"Pastor alemán","c":"Yolder Valencia","dc":0,"dh":0,"s":""},{"id":"11c2c200-61d5-4f00-8ba0-bf4ca0c6b730","n":"Negra","r":"Criolla","c":"Javier Chavarriaga","dc":0,"dh":0,"s":""},{"id":"1f5e7367","n":"Neno Jose","r":"Beagle","c":"Noe Sanchez","dc":0,"dh":0,"s":""},{"id":"27","n":"Niko","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Zeus"},{"id":"e196766f","n":"Nina","r":"Pastor Belga Malinois","c":"Wilmer Rojas","dc":0,"dh":0,"s":""},{"id":"005768c9","n":"Niño","r":"Husky Siberiano","c":"Oscar Lopez","dc":0,"dh":0,"s":"Aurora"},{"id":"28","n":"Nova","r":"Pastor Ganadero Australiano","c":"Santiago Insua","dc":23,"dh":7,"s":""},{"id":"29","n":"Nova","r":"Keeshond","c":"Adriana Rivera","dc":0,"dh":0,"s":""},{"id":"9313e3fc","n":"Odin","r":"Salchicha","c":"Alexandra Perez","dc":0,"dh":0,"s":""},{"id":"5776cd57-7829-4769-939b-df64ea28a54f","n":"Onix José Lopez","r":"Mestizo","c":"Juan Carlos Lopez Ramirez","dc":13,"dh":5,"s":""},{"id":"1ea8a860","n":"Oreo","r":"Mestizo","c":"Marielena Sánchez","dc":0,"dh":0,"s":""},{"id":"ba337ff1","n":"Orión","r":"Border Collie","c":"Odomaira Rosales","dc":0,"dh":12,"s":""},{"id":"69252c7e","n":"Osita","r":"Pomerania","c":"Paola","dc":0,"dh":0,"s":""},{"id":"4b176ae1","n":"Oso","r":"Husky Siberiano","c":"Ana Vasquez","dc":0,"dh":0,"s":""},{"id":"6b046ba6","n":"Ozu","r":"Border Collie","c":"Brayan Palmezano","dc":0,"dh":0,"s":""},{"id":"90b40db9","n":"Paco","r":"Beagle","c":"Nisberly Vivas","dc":0,"dh":0,"s":""},{"id":"30","n":"Paco Ulises","r":"Bulldog Francés","c":"Ivan Moreno","dc":13,"dh":2,"s":""},{"id":"b01c9b50","n":"Panda","r":"Pomerania","c":"Eliusth Gomez","dc":0,"dh":0,"s":""},{"id":"4139b679","n":"Pandora","r":"Pitbull","c":"Johana Garcia","dc":0,"dh":0,"s":""},{"id":"c7505893","n":"Pandora","r":"Rottweiler","c":"Gladihery Valera","dc":0,"dh":0,"s":""},{"id":"39046caf","n":"Pantera","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Mia"},{"id":"140fddab","n":"Pascal","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Nala"},{"id":"1807ee9b","n":"Pinky","r":"Yorkshire Terrier","c":"Dueña Pinky","dc":0,"dh":0,"s":""},{"id":"31","n":"Pola","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"6e917c09","n":"Pola","r":"Yorkshire Terrier","c":"Daniela Tellez","dc":0,"dh":0,"s":""},{"id":"32","n":"Polo","r":"Pitbull","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Rocky"},{"id":"33","n":"Polo","r":"Husky Siberiano","c":"Neysi Chacon","dc":33,"dh":12,"s":""},{"id":"0bc77b99","n":"Quesito","r":"Pitbull","c":"Silvia","dc":0,"dh":0,"s":""},{"id":"f2833f0c","n":"Quitar telarañas de toda la casa","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"34","n":"Ragnar","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Gannicus"},{"id":"ff90f6db","n":"Ragnar","r":"Pitbull","c":"Dueño de Ragnar Pitbull","dc":0,"dh":0,"s":""},{"id":"9877ec0a","n":"Ragnar","r":"Husky Siberiano","c":"Freddyer","dc":0,"dh":0,"s":""},{"id":"9a5a6de0","n":"Rayo de Sol","r":"Mestizo","c":"Eliana Ceballos","dc":0,"dh":0,"s":""},{"id":"0cdec53d","n":"Renato","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"35","n":"Renzo","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"36","n":"Rocco","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Sophie"},{"id":"2637e463-3350-4445-8bdf-a03e57cc4997","n":"Rocco Delgado","r":"Cocker","c":"Ana Delgado","dc":28,"dh":10,"s":""},{"id":"37","n":"Rocky","r":"Rough Collie","c":"Coromoto Bustamante","dc":13,"dh":5,"s":""},{"id":"38","n":"Rocky","r":"Doberman","c":"Isabel Escalante","dc":13,"dh":5,"s":""},{"id":"559475d4","n":"Rocky","r":"Bulldog Francés","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Polo"},{"id":"de62f5b7","n":"Rocky","r":"Boxer","c":"Camila Pinto","dc":0,"dh":0,"s":""},{"id":"8d7a087b-2a47-4195-93b7-078f76b7df41","n":"Rockyland","r":"Beagle","c":"Carmen Villamizar","dc":0,"dh":0,"s":""},{"id":"39","n":"Roma","r":"Pitbull","c":"Nerza","dc":0,"dh":0,"s":""},{"id":"aee9cb18","n":"Roma","r":"Maltipoo","c":"Kathina Marquez","dc":0,"dh":0,"s":""},{"id":"e9945b58-97a8-4f69-ba5a-b6b90321fb74","n":"Roma","r":"Doodle","c":"Maria Gabriela Paolini de Guerrero","dc":28,"dh":10,"s":""},{"id":"40","n":"Romeo","r":"Husky Siberiano","c":"Guirley Zambrano","dc":33,"dh":12,"s":""},{"id":"0870b960","n":"Roque","r":"Husky Siberiano","c":"Jose Reyes","dc":0,"dh":0,"s":""},{"id":"fb49d54b","n":"Rufus","r":"Bobtail","c":"Nancy","dc":33,"dh":12,"s":""},{"id":"b4060f6f","n":"Sacar la basura","r":"","c":"Marcos Fortoul","dc":0,"dh":0,"s":"Bush"},{"id":"0a61dc2c-640c-4b40-97a2-421a5980d7f7","n":"Salomon","r":"American shepherd","c":"Laura Mena","dc":13,"dh":5,"s":""},{"id":"41","n":"Sarabi","r":"Pitbull","c":"David Martinez","dc":0,"dh":0,"s":""},{"id":"59c598cf","n":"Selva","r":"","c":"Yeily Zambrano","dc":0,"dh":0,"s":""},{"id":"ddb76d9b","n":"Senna","r":"Pastor Belga Malinois","c":"Genessis Contreras","dc":0,"dh":0,"s":""},{"id":"26cbe33c","n":"Seul","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Snow"},{"id":"31e2090c","n":"Shannel","r":"Cocker Spaniel","c":"","dc":0,"dh":0,"s":""},{"id":"42","n":"Shantall","r":"Bulldog Inglés","c":"Jurbeth Martinez","dc":0,"dh":0,"s":""},{"id":"cc35c993","n":"Shika","r":"Mestizo","c":"Day Bermudez","dc":0,"dh":0,"s":""},{"id":"fab4514d","n":"Snow","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Seul"},{"id":"961955de","n":"Snow","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Ice Bear"},{"id":"2d39b314","n":"Sophie","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Rocco"},{"id":"43","n":"Spot","r":"Rottweiler","c":"Kelly Granados","dc":23,"dh":7,"s":""},{"id":"596589dd-f190-402c-bcc4-e406ef5ad3f8","n":"Taco","r":"Shih Tzu","c":"Jazmin Juliana Gomez Garcia","dc":0,"dh":0,"s":""},{"id":"8701141f","n":"Tequila","r":"Beagle","c":"Victor Lugo","dc":23,"dh":7,"s":""},{"id":"664741b2","n":"Theo","r":"Bulldog Inglés","c":"Gabriela Sayago","dc":23,"dh":7,"s":""},{"id":"44","n":"Thor","r":"Husky Siberiano","c":"Anna Prato","dc":0,"dh":0,"s":""},{"id":"36457651","n":"Thor Pomposo","r":"Husky Siberiano","c":"Jenny","dc":0,"dh":0,"s":""},{"id":"45","n":"Tobby Jose","r":"Yorkshire Terrier","c":"Brillith Moncada","dc":0,"dh":0,"s":""},{"id":"46","n":"Toby","r":"Beagle","c":"Angie Barrera","dc":0,"dh":0,"s":""},{"id":"4ac2978b","n":"Toby","r":"Pinscher","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Mia"},{"id":"03995a9e","n":"Toby Rincón","r":"Pinscher","c":"Viviana Rincon","dc":0,"dh":0,"s":""},{"id":"9996c8f0","n":"Toddy","r":"Labrador Retriever","c":"Pedro Carrillo","dc":0,"dh":0,"s":""},{"id":"a54251e9-5fd9-40de-a3bb-a9a830b1f749","n":"Tokio","r":"Husky","c":"Maria Isabel Ruiz Huerfano","dc":0,"dh":0,"s":""},{"id":"47","n":"Tommy","r":"Poodle","c":"Elyka Rosales","dc":0,"dh":0,"s":""},{"id":"7156584d-dfd0-4a7f-a37b-d2d9187b5ae5","n":"Tommy","r":"Schnauzer","c":"Yessenia Dessireth Gelviz Gomez","dc":0,"dh":0,"s":""},{"id":"eb430c7e","n":"Toronto","r":"Pomerania","c":"Ambar Diaz","dc":31,"dh":16,"s":""},{"id":"3a4643f0","n":"Trueno","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Fiona"},{"id":"35030eb4-762a-427c-9c26-fe32d8e13dbe","n":"Trueno","r":"Rottweiler","c":"Jesús Roa","dc":0,"dh":0,"s":""},{"id":"1d612f11","n":"Tyrone","r":"Pitbull","c":"Emily Hagen","dc":0,"dh":0,"s":""},{"id":"8ff201db","n":"Tyson","r":"Pitbull","c":"Gustavo Rosario","dc":0,"dh":0,"s":""},{"id":"2d90e0d2-0372-4a7a-b6cd-41462cd5b7ac","n":"Vianna","r":"Golden Retriver","c":"Yrma Janeth Duque Gandica","dc":0,"dh":0,"s":""},{"id":"dba6fdff","n":"Violeta","r":"Schnauzer","c":"Sofia Braca","dc":0,"dh":0,"s":""},{"id":"558ca500","n":"Winston","r":"Mestizo","c":"Fiorella Calderon","dc":0,"dh":0,"s":""},{"id":"bea6c2d0-ae05-4db2-b0b6-45f6f6b7009f","n":"YOGUI","r":"French poodle mini toys","c":"Jacqueline De Carvalho","dc":0,"dh":0,"s":"Canela"},{"id":"4667cd3e","n":"Zaky","r":"Golden Retriever","c":"Mariela Galaviz Sanchez","dc":0,"dh":0,"s":""},{"id":"48","n":"Zeus","r":"Mucuchies","c":"Henry Luna","dc":0,"dh":0,"s":""},{"id":"49","n":"Zeus","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Niko"},{"id":"94990328","n":"Zeus","r":"Golden Retriever","c":"Leonardo Molina","dc":0,"dh":0,"s":""},{"id":"fb35d38f-7684-42d9-b688-daa8063c06a2","n":"Zeus","r":"Mestizo","c":"Mariana Restrepo","dc":0,"dh":0,"s":""},{"id":"dd89c0db","n":"Zeus Bebé","r":"Mucuchies","c":"Yaddy Ruiz","dc":0,"dh":0,"s":""},{"id":"50","n":"Zoe","r":"Husky Siberiano","c":"Paola Ortega","dc":13,"dh":2,"s":""}];
+    // Cálculo automático de Domingo de Pascua (válido para cualquier año)
+    function calcularPascua(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=marzo, 4=abril
+      const day = ((h + l - 7 * m + 114) 027e4f","n":"Enzo","r":"Golden Doodle","c":"Monica Amaya","dc":13,"dh":5,"s":""},{"id":"b09e316e","n":"Eros","r":"Golden Retriever","c":"Alondra Rangel","dc":0,"dh":0,"s":""},{"id":"ff5aaa07-ed72-43dd-a1e6-92636d37c7f1","n":"Eros","r":"Dalmata","c":"Yeinsson Gabriel Ruíz Cegarra","dc":0,"dh":0,"s":""},{"id":"5b869564","n":"Eros","r":"Pug","c":"","dc":0,"dh":0,"s":""},{"id":"22a64a29","n":"Eva","r":"Mestizo","c":"Yulianna Rodriguez","dc":0,"dh":0,"s":""},{"id":"6c20a476","n":"Fiona","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Trueno"},{"id":"4eefde55-1b89-4549-980b-4fb64f509f9d","n":"Firulais","r":"Mestizo","c":"Eymar Sánchez","dc":0,"dh":0,"s":""},{"id":"13","n":"Flicka","r":"Pastor Alemán","c":"Ydnar Morejón","dc":13,"dh":5,"s":""},{"id":"fc29493d","n":"Francia","r":"Salchicha","c":"Angelina dueña de Francia","dc":0,"dh":0,"s":""},{"id":"39df58c5-8286-4dda-bd62-29b8d97cc02e","n":"Frank","r":"Pug","c":"Yeidy Sierra","dc":0,"dh":0,"s":""},{"id":"14","n":"Frida","r":"Dogo Argentino","c":"Rafael","dc":0,"dh":0,"s":""},{"id":"03ae2803","n":"Gaia","r":"Pitbull","c":"Daniela Pereira","dc":0,"dh":0,"s":""},{"id":"121bdb1b","n":"Ganesho","r":"Golden Retriever","c":"Deynny Hussein","dc":0,"dh":0,"s":""},{"id":"15","n":"Gannicus","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Ragnar"},{"id":"cfa8c0f5-c90c-470a-8926-95c7f82347c9","n":"Glass","r":"Mestizo","c":"Eddy Torres","dc":0,"dh":0,"s":""},{"id":"7a173f83-f0e3-409f-943e-daeb2df2e628","n":"Haaland","r":"Pastor belga Malinois","c":"Camila Fajardo","dc":0,"dh":0,"s":"Luna"},{"id":"e9831377-8aae-4980-93ae-a03bde991353","n":"Hachi","r":"Husky siberiano","c":"Natalia Escalante","dc":0,"dh":0,"s":""},{"id":"ab19e05d","n":"Hank","r":"Labrador Retriever","c":"Nubia Pernia","dc":0,"dh":0,"s":""},{"id":"16","n":"Hera","r":"Pastor Ganadero Australiano","c":"Maria Jose Sanchez Hernández","dc":0,"dh":0,"s":""},{"id":"6685bdc2","n":"Horus","r":"Pomerania","c":"Jenny Mora","dc":0,"dh":0,"s":""},{"id":"e0d818ff","n":"Hunter","r":"Pitbull","c":"Francia","dc":0,"dh":0,"s":""},{"id":"d66ddbca","n":"Ice Bear","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Snow"},{"id":"88cde685","n":"Indiana","r":"Schnauzer","c":"Sonia Perez","dc":0,"dh":0,"s":""},{"id":"1a0c8bea","n":"Jeff","r":"Salchicha","c":"Angi Nikol","dc":0,"dh":0,"s":""},{"id":"eec785fc","n":"Kai","r":"Shih Tzu","c":"Julian Contreras","dc":0,"dh":0,"s":""},{"id":"6b3ad69d-11b9-4f1d-a286-21ab925e70d5","n":"Kai","r":"Husky","c":"Dianela Moncada","dc":0,"dh":0,"s":""},{"id":"17","n":"Kalha","r":"Malamute de Alaska","c":"Miriam Guevara","dc":23,"dh":11,"s":"Nala"},{"id":"a4cb2d28","n":"Kiara","r":"Rottweiler","c":"","dc":0,"dh":0,"s":""},{"id":"efaa1d50-a7a1-49ab-8138-d8553e6e7eba","n":"Kike","r":"Beagle Lemon","c":"Dayana Mora","dc":0,"dh":0,"s":""},{"id":"2132e3a1-e754-48cc-ab28-4f04cf01c387","n":"Kiko","r":"Mestizo","c":"Maria Garcia","dc":0,"dh":0,"s":""},{"id":"18","n":"Kira","r":"Whippet","c":"Carmen Ochoa Melgarejo","dc":13,"dh":5,"s":""},{"id":"a37e2fac","n":"Kira","r":"Border Collie","c":"Nathy Bohorquez","dc":33,"dh":12,"s":""},{"id":"225425b0","n":"Kira","r":"Husky Siberiano","c":"Alvaro Peña","dc":0,"dh":0,"s":""},{"id":"b0259392-c0d8-4974-90d6-9b2e74057275","n":"Kira","r":"Husky Siberiano","c":"Carlos Sosa","dc":0,"dh":0,"s":""},{"id":"785cb8eb","n":"Kira Businaro","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"19","n":"Koda","r":"Husky Siberiano","c":"Juan Miguel Contreras","dc":23,"dh":7,"s":""},{"id":"3ed89034","n":"Koda Hembra","r":"Mestizo","c":"Santiago Rueda","dc":0,"dh":0,"s":""},{"id":"21b6dca1-9009-45eb-8bc0-0fa98ca56926","n":"Kurama","r":"Pitbull Terrier","c":"María Briceño","dc":0,"dh":0,"s":""},{"id":"d5ddae50","n":"Kylo Ren","r":"Bulldog Francés","c":"Oscar Sánchez","dc":0,"dh":0,"s":""},{"id":"e6c075ba-2678-49a7-9758-e966f1a899ea","n":"Kyra Lulú","r":"Schnauzer Mini","c":"Gloria Carolina Salazar Herrera","dc":0,"dh":0,"s":""},{"id":"84f65908","n":"Leo","r":"Mestizo","c":"Mariangeles Moreno","dc":0,"dh":0,"s":""},{"id":"ebe8aecd","n":"Lilo","r":"Labrador Retriever","c":"Lisseth Colmenares","dc":0,"dh":0,"s":""},{"id":"dcde06a8","n":"Limpieza de areas comunes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"646f3107","n":"Limpieza de baño Principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"eb97be8f","n":"Limpieza de cuarto anexo","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"5de32796","n":"Limpieza de espacios y kennels utilizados","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"ae88cdc0","n":"Limpieza de las Gavetas de la cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"7f834e78","n":"Limpieza de Nevera y Microondas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"92a11226","n":"Limpieza de orines en patio principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"d35cd01a","n":"Limpieza de ventanas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"91bf17c2","n":"Limpieza del A","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"1e8b1d52","n":"Limpieza y despeje de cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"859b0e40","n":"Llenar pipotes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"3c48308b","n":"Lobo","r":"Mestizo","c":"Annie","dc":0,"dh":0,"s":"Bruno"},{"id":"75706d79","n":"Lola","r":"Sabueso Fino Colombiano","c":"Maria Jose Torres","dc":23,"dh":7,"s":""},{"id":"39a6dba7","n":"Lorenzo","r":"Pastor Alemán","c":"Sara Colmenares","dc":0,"dh":0,"s":""},{"id":"20","n":"Lucca","r":"Pomerania","c":"","dc":0,"dh":0,"s":""},{"id":"21","n":"Lucky","r":"Shih Tzu","c":"Maria Auxiliadora Mendez","dc":0,"dh":0,"s":""},{"id":"f4e83660","n":"Luke","r":"Mestizo","c":"Daniel Becerra","dc":0,"dh":0,"s":""},{"id":"06030325-27bd-401f-98fb-b0b434acaf03","n":"Luna","r":"Yorkshire terrier","c":"Camila Fajardo","dc":0,"dh":0,"s":"Haaland"},{"id":"23","n":"Manotas","r":"Mestizo","c":"Claudia Manotas y Chispas","dc":13,"dh":5,"s":"Chispas"},{"id":"22","n":"Mateo","r":"Mestizo","c":"Belkis Moreno","dc":0,"dh":0,"s":""},{"id":"d87f9661","n":"Max","r":"Beagle","c":"Mama de max beagle","dc":0,"dh":0,"s":""},{"id":"72da04e7","n":"Max","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Mia, Toby"},{"id":"8c282d39","n":"Max","r":"Golden Retriever","c":"Keila Muñoz","dc":0,"dh":0,"s":""},{"id":"39457524","n":"Max Alejandro","r":"Beagle","c":"Carla Saenz","dc":0,"dh":0,"s":""},{"id":"f2f752d2","n":"Max Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Mia Copete"},{"id":"f008d765","n":"Max Gran Danes","r":"Gran danes","c":"Gregorio Freites","dc":0,"dh":0,"s":""},{"id":"3ec5bb63","n":"Max Rey","r":"Mestizo","c":"Thais Guerrero","dc":13,"dh":2,"s":""},{"id":"24","n":"Maxi","r":"Golden Retriever","c":"","dc":0,"dh":0,"s":""},{"id":"a90125d9","n":"Maximiliano","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Mia"},{"id":"8e48d7fc","n":"Maya","r":"Pomerania","c":"Dueños de Maya","dc":0,"dh":0,"s":""},{"id":"ad94b589","n":"Melman","r":"Cocker Spaniel","c":"Cecilia Pollero","dc":0,"dh":0,"s":""},{"id":"ff087fe6","n":"Mia","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Pantera"},{"id":"2acee47e","n":"Mia","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Toby"},{"id":"51fa7a07","n":"Mia","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Maximiliano"},{"id":"9b1ed117-6213-47f7-96a9-815ff7b3c54d","n":"Mia","r":"Pomeranian mix","c":"Mariangel Paz","dc":23,"dh":7,"s":""},{"id":"781a45ef","n":"Mia Chihuahua","r":"Mestizo","c":"Yusbely Morales","dc":0,"dh":0,"s":""},{"id":"799cac66","n":"Mia Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Max Copete"},{"id":"14ed5130-62f6-46fc-863e-03de1e5dffad","n":"Mila","r":"Mestiza","c":"Edwuard Rodríguez","dc":0,"dh":0,"s":""},{"id":"25","n":"Milo","r":"Rough Collie","c":"Nathalie Ramirez","dc":33,"dh":12,"s":"Chloe"},{"id":"26","n":"Nala","r":"Mestizo","c":"Miriam Guevara","dc":23,"dh":5,"s":"Kalha"},{"id":"275c93d5","n":"Nala","r":"Husky Siberiano","c":"Maria de los Ángeles Materan","dc":0,"dh":0,"s":""},{"id":"9ca7b86d","n":"Nala","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Pascal"},{"id":"c138b15d-8349-41eb-af80-b7d4f9092d98","n":"Nala","r":"Pastor alemán","c":"Yolder Valencia","dc":0,"dh":0,"s":""},{"id":"11c2c200-61d5-4f00-8ba0-bf4ca0c6b730","n":"Negra","r":"Criolla","c":"Javier Chavarriaga","dc":0,"dh":0,"s":""},{"id":"1f5e7367","n":"Neno Jose","r":"Beagle","c":"Noe Sanchez","dc":0,"dh":0,"s":""},{"id":"27","n":"Niko","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Zeus"},{"id":"e196766f","n":"Nina","r":"Pastor Belga Malinois","c":"Wilmer Rojas","dc":0,"dh":0,"s":""},{"id":"005768c9","n":"Niño","r":"Husky Siberiano","c":"Oscar Lopez","dc":0,"dh":0,"s":"Aurora"},{"id":"28","n":"Nova","r":"Pastor Ganadero Australiano","c":"Santiago Insua","dc":23,"dh":7,"s":""},{"id":"29","n":"Nova","r":"Keeshond","c":"Adriana Rivera","dc":0,"dh":0,"s":""},{"id":"9313e3fc","n":"Odin","r":"Salchicha","c":"Alexandra Perez","dc":0,"dh":0,"s":""},{"id":"5776cd57-7829-4769-939b-df64ea28a54f","n":"Onix José Lopez","r":"Mestizo","c":"Juan Carlos Lopez Ramirez","dc":13,"dh":5,"s":""},{"id":"1ea8a860","n":"Oreo","r":"Mestizo","c":"Marielena Sánchez","dc":0,"dh":0,"s":""},{"id":"ba337ff1","n":"Orión","r":"Border Collie","c":"Odomaira Rosales","dc":0,"dh":12,"s":""},{"id":"69252c7e","n":"Osita","r":"Pomerania","c":"Paola","dc":0,"dh":0,"s":""},{"id":"4b176ae1","n":"Oso","r":"Husky Siberiano","c":"Ana Vasquez","dc":0,"dh":0,"s":""},{"id":"6b046ba6","n":"Ozu","r":"Border Collie","c":"Brayan Palmezano","dc":0,"dh":0,"s":""},{"id":"90b40db9","n":"Paco","r":"Beagle","c":"Nisberly Vivas","dc":0,"dh":0,"s":""},{"id":"30","n":"Paco Ulises","r":"Bulldog Francés","c":"Ivan Moreno","dc":13,"dh":2,"s":""},{"id":"b01c9b50","n":"Panda","r":"Pomerania","c":"Eliusth Gomez","dc":0,"dh":0,"s":""},{"id":"4139b679","n":"Pandora","r":"Pitbull","c":"Johana Garcia","dc":0,"dh":0,"s":""},{"id":"c7505893","n":"Pandora","r":"Rottweiler","c":"Gladihery Valera","dc":0,"dh":0,"s":""},{"id":"39046caf","n":"Pantera","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Mia"},{"id":"140fddab","n":"Pascal","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Nala"},{"id":"1807ee9b","n":"Pinky","r":"Yorkshire Terrier","c":"Dueña Pinky","dc":0,"dh":0,"s":""},{"id":"31","n":"Pola","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"6e917c09","n":"Pola","r":"Yorkshire Terrier","c":"Daniela Tellez","dc":0,"dh":0,"s":""},{"id":"32","n":"Polo","r":"Pitbull","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Rocky"},{"id":"33","n":"Polo","r":"Husky Siberiano","c":"Neysi Chacon","dc":33,"dh":12,"s":""},{"id":"0bc77b99","n":"Quesito","r":"Pitbull","c":"Silvia","dc":0,"dh":0,"s":""},{"id":"f2833f0c","n":"Quitar telarañas de toda la casa","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"34","n":"Ragnar","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Gannicus"},{"id":"ff90f6db","n":"Ragnar","r":"Pitbull","c":"Dueño de Ragnar Pitbull","dc":0,"dh":0,"s":""},{"id":"9877ec0a","n":"Ragnar","r":"Husky Siberiano","c":"Freddyer","dc":0,"dh":0,"s":""},{"id":"9a5a6de0","n":"Rayo de Sol","r":"Mestizo","c":"Eliana Ceballos","dc":0,"dh":0,"s":""},{"id":"0cdec53d","n":"Renato","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"35","n":"Renzo","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"36","n":"Rocco","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Sophie"},{"id":"2637e463-3350-4445-8bdf-a03e57cc4997","n":"Rocco Delgado","r":"Cocker","c":"Ana Delgado","dc":28,"dh":10,"s":""},{"id":"37","n":"Rocky","r":"Rough Collie","c":"Coromoto Bustamante","dc":13,"dh":5,"s":""},{"id":"38","n":"Rocky","r":"Doberman","c":"Isabel Escalante","dc":13,"dh":5,"s":""},{"id":"559475d4","n":"Rocky","r":"Bulldog Francés","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Polo"},{"id":"de62f5b7","n":"Rocky","r":"Boxer","c":"Camila Pinto","dc":0,"dh":0,"s":""},{"id":"8d7a087b-2a47-4195-93b7-078f76b7df41","n":"Rockyland","r":"Beagle","c":"Carmen Villamizar","dc":0,"dh":0,"s":""},{"id":"39","n":"Roma","r":"Pitbull","c":"Nerza","dc":0,"dh":0,"s":""},{"id":"aee9cb18","n":"Roma","r":"Maltipoo","c":"Kathina Marquez","dc":0,"dh":0,"s":""},{"id":"e9945b58-97a8-4f69-ba5a-b6b90321fb74","n":"Roma","r":"Doodle","c":"Maria Gabriela Paolini de Guerrero","dc":28,"dh":10,"s":""},{"id":"40","n":"Romeo","r":"Husky Siberiano","c":"Guirley Zambrano","dc":33,"dh":12,"s":""},{"id":"0870b960","n":"Roque","r":"Husky Siberiano","c":"Jose Reyes","dc":0,"dh":0,"s":""},{"id":"fb49d54b","n":"Rufus","r":"Bobtail","c":"Nancy","dc":33,"dh":12,"s":""},{"id":"b4060f6f","n":"Sacar la basura","r":"","c":"Marcos Fortoul","dc":0,"dh":0,"s":"Bush"},{"id":"0a61dc2c-640c-4b40-97a2-421a5980d7f7","n":"Salomon","r":"American shepherd","c":"Laura Mena","dc":13,"dh":5,"s":""},{"id":"41","n":"Sarabi","r":"Pitbull","c":"David Martinez","dc":0,"dh":0,"s":""},{"id":"59c598cf","n":"Selva","r":"","c":"Yeily Zambrano","dc":0,"dh":0,"s":""},{"id":"ddb76d9b","n":"Senna","r":"Pastor Belga Malinois","c":"Genessis Contreras","dc":0,"dh":0,"s":""},{"id":"26cbe33c","n":"Seul","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Snow"},{"id":"31e2090c","n":"Shannel","r":"Cocker Spaniel","c":"","dc":0,"dh":0,"s":""},{"id":"42","n":"Shantall","r":"Bulldog Inglés","c":"Jurbeth Martinez","dc":0,"dh":0,"s":""},{"id":"cc35c993","n":"Shika","r":"Mestizo","c":"Day Bermudez","dc":0,"dh":0,"s":""},{"id":"fab4514d","n":"Snow","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Seul"},{"id":"961955de","n":"Snow","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Ice Bear"},{"id":"2d39b314","n":"Sophie","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Rocco"},{"id":"43","n":"Spot","r":"Rottweiler","c":"Kelly Granados","dc":23,"dh":7,"s":""},{"id":"596589dd-f190-402c-bcc4-e406ef5ad3f8","n":"Taco","r":"Shih Tzu","c":"Jazmin Juliana Gomez Garcia","dc":0,"dh":0,"s":""},{"id":"8701141f","n":"Tequila","r":"Beagle","c":"Victor Lugo","dc":23,"dh":7,"s":""},{"id":"664741b2","n":"Theo","r":"Bulldog Inglés","c":"Gabriela Sayago","dc":23,"dh":7,"s":""},{"id":"44","n":"Thor","r":"Husky Siberiano","c":"Anna Prato","dc":0,"dh":0,"s":""},{"id":"36457651","n":"Thor Pomposo","r":"Husky Siberiano","c":"Jenny","dc":0,"dh":0,"s":""},{"id":"45","n":"Tobby Jose","r":"Yorkshire Terrier","c":"Brillith Moncada","dc":0,"dh":0,"s":""},{"id":"46","n":"Toby","r":"Beagle","c":"Angie Barrera","dc":0,"dh":0,"s":""},{"id":"4ac2978b","n":"Toby","r":"Pinscher","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Mia"},{"id":"03995a9e","n":"Toby Rincón","r":"Pinscher","c":"Viviana Rincon","dc":0,"dh":0,"s":""},{"id":"9996c8f0","n":"Toddy","r":"Labrador Retriever","c":"Pedro Carrillo","dc":0,"dh":0,"s":""},{"id":"a54251e9-5fd9-40de-a3bb-a9a830b1f749","n":"Tokio","r":"Husky","c":"Maria Isabel Ruiz Huerfano","dc":0,"dh":0,"s":""},{"id":"47","n":"Tommy","r":"Poodle","c":"Elyka Rosales","dc":0,"dh":0,"s":""},{"id":"7156584d-dfd0-4a7f-a37b-d2d9187b5ae5","n":"Tommy","r":"Schnauzer","c":"Yessenia Dessireth Gelviz Gomez","dc":0,"dh":0,"s":""},{"id":"eb430c7e","n":"Toronto","r":"Pomerania","c":"Ambar Diaz","dc":31,"dh":16,"s":""},{"id":"3a4643f0","n":"Trueno","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Fiona"},{"id":"35030eb4-762a-427c-9c26-fe32d8e13dbe","n":"Trueno","r":"Rottweiler","c":"Jesús Roa","dc":0,"dh":0,"s":""},{"id":"1d612f11","n":"Tyrone","r":"Pitbull","c":"Emily Hagen","dc":0,"dh":0,"s":""},{"id":"8ff201db","n":"Tyson","r":"Pitbull","c":"Gustavo Rosario","dc":0,"dh":0,"s":""},{"id":"2d90e0d2-0372-4a7a-b6cd-41462cd5b7ac","n":"Vianna","r":"Golden Retriver","c":"Yrma Janeth Duque Gandica","dc":0,"dh":0,"s":""},{"id":"dba6fdff","n":"Violeta","r":"Schnauzer","c":"Sofia Braca","dc":0,"dh":0,"s":""},{"id":"558ca500","n":"Winston","r":"Mestizo","c":"Fiorella Calderon","dc":0,"dh":0,"s":""},{"id":"bea6c2d0-ae05-4db2-b0b6-45f6f6b7009f","n":"YOGUI","r":"French poodle mini toys","c":"Jacqueline De Carvalho","dc":0,"dh":0,"s":"Canela"},{"id":"4667cd3e","n":"Zaky","r":"Golden Retriever","c":"Mariela Galaviz Sanchez","dc":0,"dh":0,"s":""},{"id":"48","n":"Zeus","r":"Mucuchies","c":"Henry Luna","dc":0,"dh":0,"s":""},{"id":"49","n":"Zeus","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Niko"},{"id":"94990328","n":"Zeus","r":"Golden Retriever","c":"Leonardo Molina","dc":0,"dh":0,"s":""},{"id":"fb35d38f-7684-42d9-b688-daa8063c06a2","n":"Zeus","r":"Mestizo","c":"Mariana Restrepo","dc":0,"dh":0,"s":""},{"id":"dd89c0db","n":"Zeus Bebé","r":"Mucuchies","c":"Yaddy Ruiz","dc":0,"dh":0,"s":""},{"id":"50","n":"Zoe","r":"Husky Siberiano","c":"Paola Ortega","dc":13,"dh":2,"s":""}];
     let perroSeleccionado = null;
     let modoActual = "club";
     let ultimoResumenTexto = "";
