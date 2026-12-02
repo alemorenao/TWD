@@ -2,1202 +2,624 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-  <title>Diario VIP - The Walking Dog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>Cotizador TWD — The Walking Dog</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-main: #f4f6f8;
-      --bg-card: #ffffff;
-      --brand-primary: #cc0000;
-      --brand-secondary: #1a1a1a;
-      --text-main: #2d3436;
-      --text-muted: #636e72;
-      --green: #009473;
-      --frame-shadow: rgba(0, 0, 0, 0.12);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      padding: 16px 14px 70px 14px;
-      margin: 0;
-      overflow-x: hidden;
-    }
-
-    /* Fondos suaves por temporada */
-    body.has-theme { padding-top: 44px; }
-    body.theme-navidad { background: linear-gradient(180deg, #fff9f5 0%, #f4f6f8 260px, #f2f5f9 100%); --frame-shadow: rgba(139,30,30,0.13); }
-    body.theme-fiss { background: linear-gradient(180deg, #fffdf0 0%, #f4f6f8 260px, #f3f6fb 100%); --frame-shadow: rgba(212,140,0,0.15); }
-    body.theme-sanvalentin { background: linear-gradient(180deg, #fff5f8 0%, #f7f4f6 260px, #f4f6f8 100%); --frame-shadow: rgba(214,48,104,0.15); }
-    body.theme-carnaval { background: linear-gradient(180deg, #f8f5ff 0%, #f4f6f8 260px, #f2f8ff 100%); --frame-shadow: rgba(108,92,231,0.15); }
-    body.theme-semanasanta { background: linear-gradient(180deg, #f5fbf7 0%, #f4f6f8 260px, #f7f5fc 100%); --frame-shadow: rgba(0,148,115,0.14); }
-    body.theme-halloween { background: linear-gradient(180deg, #fff7ef 0%, #f4f3f7 260px, #f3f2f6 100%); --frame-shadow: rgba(114,52,163,0.16); }
-
-    /* Guirnalda superior dinámica */
-    .top-garland {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 40px;
-      z-index: 500;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    body.has-theme .top-garland { display: block; }
-    .garland-wire {
-      position: absolute;
-      top: -14px;
-      left: -2%;
-      width: 104%;
-      height: 28px;
-      border-bottom: 2px solid #2d5a27;
-      border-radius: 50%;
-    }
-    body.theme-fiss .garland-wire { border-bottom-color: #d4a017; }
-    body.theme-sanvalentin .garland-wire { border-bottom-color: #e84393; }
-    body.theme-carnaval .garland-wire { border-bottom-color: #6c5ce7; }
-    body.theme-semanasanta .garland-wire { border-bottom-color: #74b9ff; }
-    body.theme-halloween .garland-wire { border-bottom-color: #4a235a; }
-
-    .garland-items {
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-start;
-      padding: 6px 8px 0 8px;
-    }
-    .bulb {
-      width: 11px;
-      height: 15px;
-      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-      position: relative;
-      animation: twinkle 1.9s infinite ease-in-out alternate;
-    }
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 3px;
-      width: 5px;
-      height: 4px;
-      background: #2d5a27;
-      border-radius: 2px;
-    }
-    .pennant {
-      width: 0;
-      height: 0;
-      border-left: 9px solid transparent;
-      border-right: 9px solid transparent;
-      border-top: 17px solid #f1c40f;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
-    }
-    .garland-emoji {
-      font-size: 14px;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14));
-      animation: twinkle 2.2s infinite ease-in-out alternate;
-    }
-    @keyframes twinkle {
-      0% { opacity: 0.52; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1.08); }
-    }
-
-    /* Partículas suaves de fondo */
-    .particles-container {
-      display: none;
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-    body.has-theme .particles-container { display: block; }
-    .particle {
-      position: absolute;
-      top: -14px;
-      animation: particleFall linear infinite;
-    }
-    @keyframes particleFall {
-      0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.8; }
-      85% { opacity: 0.65; }
-      100% { transform: translateY(105vh) translateX(20px) rotate(180deg); opacity: 0; }
-    }
-
-    .page-content { position: relative; z-index: 2; }
-
-    .header {
-      text-align: center;
-      margin-bottom: 22px;
-      padding-top: 4px;
-    }
-    .logo-wrap {
-      position: relative;
-      display: inline-block;
-    }
-    .brand-logo {
-      max-width: 128px;
-      height: auto;
-      margin-bottom: 2px;
-    }
-    .logo-badge {
-      display: none;
-      position: absolute;
-      top: -16px;
-      right: -12px;
-      width: 44px;
-      height: 44px;
-      transform: rotate(14deg);
-      pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
-    }
-    body.has-theme .logo-badge { display: block; }
-
-    .theme-pill {
-      display: none;
-      margin: 0 auto 10px auto;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      background: #ffffff;
-      color: var(--text-muted);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      width: fit-content;
-    }
-    body.has-theme .theme-pill { display: inline-block; }
-
-    h1 {
-      color: var(--brand-secondary);
-      margin: 2px 0 4px 0;
-      font-size: 24px;
-      font-weight: 800;
-    }
-    .subtitle {
-      color: var(--text-muted);
-      margin: 0 0 16px 0;
-      font-size: 15px;
-    }
-    .date-picker-container {
-      background-color: var(--bg-card);
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-    }
-    .date-picker-container label {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-right: 8px;
-      font-weight: 600;
-    }
-    .select-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .date-picker-container select {
-      background: transparent;
-      color: var(--brand-primary);
-      border: none;
-      font-size: 15px;
-      font-family: inherit;
-      font-weight: 800;
-      outline: none;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      padding-right: 16px;
-    }
-    .select-wrapper::after {
-      content: '▼';
-      font-size: 10px;
-      color: var(--brand-primary);
-      position: absolute;
-      right: 0;
-      pointer-events: none;
-    }
-
-    /* Tarjeta de saldo en vivo */
-    .account-card {
-      background: var(--bg-card);
-      max-width: 600px;
-      margin: 0 auto 26px auto;
-      border-radius: 20px;
-      padding: 18px 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
-      border-top: 4px solid var(--brand-primary);
-    }
-    .account-card.is-clear { border-top-color: #00b894; }
-    .account-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .account-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .account-amount {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--brand-secondary);
-      line-height: 1.15;
-    }
-    .account-card.is-clear .account-amount { color: var(--green); font-size: 18px; }
-    .account-refs { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-    .btn-descriptivo {
-      background-color: var(--brand-primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(204,0,0,0.22);
-      transition: transform 0.15s ease;
-      white-space: nowrap;
-    }
-    .btn-descriptivo:active { transform: scale(0.96); }
-    .account-card.is-clear .btn-descriptivo {
-      background-color: #2d3436;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-    }
-    .benefits-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #eef0f3;
-    }
-    .benefit-pill {
-      background: #fff5f5;
-      color: #a80000;
-      border: 1px solid #ffd6d6;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* Timeline */
-    .timeline-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 34px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-    .feed-item {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .time-badge {
-      background-color: var(--brand-secondary);
-      color: #ffffff;
-      padding: 6px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.14);
-      letter-spacing: 0.4px;
-    }
-    .report-card {
-      background-color: var(--bg-card);
-      border-radius: 20px;
-      padding: 20px 22px;
-      border-left: 6px solid var(--brand-primary);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
-      width: 100%;
-    }
-    .report-text {
-      font-size: 15px;
-      line-height: 1.65;
-      color: var(--text-main);
-      margin: 0;
-      word-break: break-word;
-    }
-
-    /* Marcos decorativos por temporada */
-    .media-frame { position: relative; width: 100%; }
-    body.has-theme .media-frame.has-peeker { margin-top: 46px; }
-    body.has-theme .media-frame.has-corner { margin-top: 14px; }
-
-    .corner-dec {
-      position: absolute;
-      top: -26px;
-      width: 64px;
-      height: 64px;
-      z-index: 6;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
-    }
-    .corner-dec.right { right: -12px; transform: rotate(15deg); }
-    .corner-dec.left { left: -12px; transform: scaleX(-1) rotate(15deg); }
-
-    .peeker-dec {
-      position: absolute;
-      top: -54px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 156px;
-      height: 78px;
-      z-index: 6;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
-    }
-
-    .photo-wrap {
-      position: relative;
-      width: 100%;
-      cursor: zoom-in;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px var(--frame-shadow);
-      background: #e9ecef;
-    }
-    body.has-theme .photo-wrap,
-    body.has-theme .video-card {
-      border: 3px solid #ffffff;
-    }
-    .photo-wrap img { display: block; width: 100%; height: auto; object-fit: cover; }
-    .zoom-hint {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      background: rgba(26,26,26,0.72);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
-      backdrop-filter: blur(4px);
-      pointer-events: none;
-    }
-
-    .video-card {
-      width: 100%;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px var(--frame-shadow);
-      background: #000;
-    }
-    .video-card video { display: block; width: 100%; max-height: 72vh; background: #000; outline: none; }
-    .video-fallback-wrap { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; }
-    .video-fallback-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-
-    /* Modal Descriptivo */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 9000;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-sheet {
-      background: #ffffff;
-      width: 100%;
-      max-width: 560px;
-      max-height: 85vh;
-      border-radius: 22px;
-      padding: 22px 20px;
-      overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
-      animation: slideUp 0.2s ease-out;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #eef0f3;
-      padding-bottom: 12px;
-    }
-    .modal-title { font-size: 17px; font-weight: 800; color: var(--brand-secondary); margin: 0; }
-    .modal-close {
-      background: #f1f2f6;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-    }
-    .desc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-    .desc-item {
-      background: #f8f9fb;
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .desc-left { font-size: 14px; color: var(--text-main); line-height: 1.4; }
-    .desc-sub { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 3px; }
-    .desc-partial { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
-    .desc-price { font-size: 14px; font-weight: 800; color: var(--brand-secondary); white-space: nowrap; text-align: right; }
-    .desc-total-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 2px dashed #e2e6ea;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .desc-total-label { font-size: 14px; font-weight: 700; color: var(--text-muted); }
-    .desc-total-val { font-size: 20px; font-weight: 800; color: var(--brand-primary); }
-    .desc-footer-note { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
-
-    /* Lightbox Zoom */
-    .lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(10,10,10,0.94);
-      z-index: 9999;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-    }
-    .lightbox.open { display: flex; }
-    .lightbox-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .lightbox-stage img {
-      max-width: 96vw;
-      max-height: 82vh;
-      border-radius: 10px;
-      transition: transform 0.12s ease-out;
-      user-select: none;
-      -webkit-user-select: none;
-      transform-origin: center center;
-    }
-    .lightbox-bar { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10001; }
-    .lb-btn {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
-
-    .loader-box { text-align: center; padding: 50px 20px; color: var(--text-muted); }
-    .spinner {
-      width: 34px; height: 34px;
-      border: 4px solid #e1e4e8; border-top-color: var(--brand-primary);
-      border-radius: 50%; animation: spin 0.8s linear infinite;
-      margin: 0 auto 14px auto;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .demo-banner {
-      max-width: 600px;
-      margin: 0 auto 14px auto;
-      background: #fff8e1;
-      border: 1px solid #ffe082;
-      color: #795548;
-      font-size: 12px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      text-align: center;
-    }
-    .demo-theme-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .demo-theme-btn {
-      border: 1px solid #e0c97f;
-      background: #ffffff;
-      color: #5d4037;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .demo-theme-btn.active {
-      background: var(--brand-primary);
-      color: #fff;
-      border-color: var(--brand-primary);
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .tab-active { background: #0f172a; color: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); }
+    .tab-inactive { background: transparent; color: #475569; }
+    input[type="date"], input[type="time"], input[type="number"], select { font-size: 16px; }
   </style>
 </head>
-<body>
-  <div class="top-garland" id="topGarland" aria-hidden="true">
-    <div class="garland-wire"></div>
-    <div class="garland-items" id="garlandItems"></div>
-  </div>
-  <div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-10">
 
-  <div class="page-content">
-    <div id="demoBanner" class="demo-banner" style="display:none;">
-      <div>Vista de demostración (Polo). Prueba aquí los <strong>temas automáticos del año</strong>:</div>
-      <div class="demo-theme-bar" id="demoThemeBar"></div>
-    </div>
-
-    <div class="header">
-      <div class="logo-wrap">
-        <img src="https://i.postimg.cc/VNhnLzX7/Logo-designer.png" alt="The Walking Dog Logo" class="brand-logo">
-        <div class="logo-badge" id="logoBadge" aria-hidden="true"></div>
-      </div>
-      <h1>Diario VIP</h1>
-      <div class="theme-pill" id="themePill"></div>
-      <p id="subtitle" class="subtitle">Cargando historia...</p>
-      <div class="date-picker-container">
-        <label for="historyDate">📅 Ver día:</label>
-        <div class="select-wrapper">
-          <select id="historyDate"></select>
+  <header class="bg-slate-900 text-white px-4 pt-4 pb-5 shadow-md">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-xl font-bold shadow-sm">🐾</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Cotizador TWD</h1>
+          <p class="text-xs text-slate-300">The Walking Dog · Atención al Cliente</p>
         </div>
       </div>
+      <button id="btnToggleTasas" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-slate-200 font-medium">
+        Tasas ▾
+      </button>
     </div>
 
-    <div id="accountContainer"></div>
-
-    <div id="timeline" class="timeline-container">
-      <div class="loader-box">
-        <div class="spinner"></div>
-        <div>Cargando reportes, fotos y saldo en vivo...</div>
+    <div id="panelTasas" class="hidden max-w-md mx-auto mt-3 pt-3 border-t border-slate-800 grid grid-cols-2 gap-2.5">
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1" for="tasaCopUsd">Tasa COP / USD</label>
+        <input id="tasaCopUsd" type="number" step="1" min="1" value="3490" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+      </div>
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1" for="tasaVesUsd">Tasa Bs / USD</label>
+        <input id="tasaVesUsd" type="number" step="0.1" min="1" value="1090" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- Modal Descriptivo -->
-  <div id="descriptivoModal" class="modal-overlay" onclick="cerrarDescriptivo(event)">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 class="modal-title">📋 Descriptivo de servicios</h3>
-        <button type="button" class="modal-close" onclick="cerrarDescriptivo(event)">✕</button>
+  <main class="max-w-md mx-auto px-3.5 -mt-3 space-y-3.5">
+
+    <!-- Selector de servicio -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5">
+      <button id="tabClub" type="button" class="tab-active py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+        <span>🐶</span><span>Club Canino</span>
+      </button>
+      <button id="tabHosp" type="button" class="tab-inactive py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5">
+        <span>🏨</span><span>Hospedaje</span>
+      </button>
+    </div>
+
+    <!-- Selector de Perro Inscrito -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2 relative">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-400" for="buscadorPerro">Perro inscrito (opcional)</label>
+        <button id="btnLimpiarPerro" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700">Limpiar ✕</button>
       </div>
-      <ul id="descList" class="desc-list"></ul>
-      <div id="descTotalArea"></div>
-    </div>
-  </div>
+      <div class="relative">
+        <input id="buscadorPerro" type="text" autocomplete="off" placeholder="Buscar por nombre, raza o dueño (ej. Theo, Kira)..." class="w-full border border-slate-300 rounded-xl pl-3 pr-8 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        <div id="listaPerros" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+      </div>
+      <div id="perroSeleccionadoInfo" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-1"></div>
+    </section>
 
-  <!-- Lightbox Zoom -->
-  <div id="photoLightbox" class="lightbox">
-    <div class="lightbox-bar">
-      <button type="button" class="lb-btn" onclick="ajustarZoom(-0.5)">−</button>
-      <button type="button" class="lb-btn" onclick="resetZoom()">100%</button>
-      <button type="button" class="lb-btn" onclick="ajustarZoom(0.5)">+</button>
-      <button type="button" class="lb-btn" onclick="cerrarZoom()">✕</button>
-    </div>
-    <div class="lightbox-stage" id="lightboxStage">
-      <img id="lightboxImg" src="" alt="Foto ampliada">
-    </div>
+    <!-- Formulario Club Canino -->
+    <section id="secClub" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Datos del día</span>
+        <span id="badgeNavClub" class="hidden text-[11px] font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">🎄 Tarifa Navideña</span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubFecha">Fecha de asistencia</label>
+        <input id="clubFecha" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubHoraIni">Hora entrada</label>
+          <input id="clubHoraIni" type="time" value="13:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubHoraFin">Hora salida</label>
+          <input id="clubHoraFin" type="time" value="17:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubTipoCliente">Tipo de cliente</label>
+          <select id="clubTipoCliente" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="eventual">Eventual (+25% Nav.)</option>
+            <option value="recurrente">Recurrente activo (+20% Nav.)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="clubDescPct">% Descuento plan</label>
+          <input id="clubDescPct" type="number" min="0" max="100" step="1" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+      </div>
+
+      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
+        <span class="text-sm font-medium text-slate-700">2do hermano mismo día (-10%)</span>
+        <input id="clubHermano" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
+      </label>
+    </section>
+
+    <!-- Formulario Hospedaje -->
+    <section id="secHosp" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Fechas de estadía</span>
+        <span id="badgeNavHosp" class="hidden text-[11px] font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">🎄 Incluye noches $72k</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospFechaIni">Fecha ingreso</label>
+          <input id="hospFechaIni" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospFechaFin">Fecha salida</label>
+          <input id="hospFechaFin" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospHoraFin">Hora check-out</label>
+          <input id="hospHoraFin" type="time" value="10:00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="hospDescPct">% Descuento Hosp.</label>
+          <input id="hospDescPct" type="number" min="0" max="100" step="1" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-0.5">
+        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
+          <span class="text-sm font-medium text-slate-700">Tiene traslado de vuelta (sin hora extra)</span>
+          <input id="hospTraslado" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
+        </label>
+        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
+          <span class="text-sm font-medium text-slate-700">2do hermano mismo día (-10%)</span>
+          <input id="hospHermano" type="checkbox" class="w-5 h-5 accent-slate-900 rounded">
+        </label>
+      </div>
+    </section>
+
+    <!-- Resultado -->
+    <section class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+      <div class="flex items-baseline justify-between">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total estimado</span>
+        <span id="resModoTag" class="text-[11px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-medium">Modo COP</span>
+      </div>
+
+      <div>
+        <div id="resTotalCop" class="text-3xl font-extrabold tracking-tight text-amber-400">$0 COP</div>
+        <div id="resRefs" class="text-xs text-slate-300 mt-1">Ref. USD: $0.00 | Ref. Bs: 0,0</div>
+      </div>
+
+      <div id="resDesglose" class="bg-slate-800/80 rounded-xl p-3 text-xs text-slate-200 space-y-1.5 border border-slate-700/60"></div>
+
+      <button id="btnCopiar" type="button" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+        <span>📋</span><span>Copiar presupuesto para WhatsApp</span>
+      </button>
+    </section>
+
+    <!-- Ejemplos rápidos -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pruebas rápidas (1 toque)</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-preset="club_nav_ev" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Club 4h Nav. Eventual</button>
+        <button type="button" data-preset="club_nav_rec" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Club Theo 23% Nav.</button>
+        <button type="button" data-preset="hosp_nav" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Hosp. 4n Navidad</button>
+        <button type="button" data-preset="hosp_largo" class="preset-btn text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1.5 rounded-lg">Hosp. 45n (1 dic–15 ene)</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    ¡Presupuesto copiado para WhatsApp!
   </div>
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN PRINCIPAL
+    // CONFIGURACIÓN CENTRAL (Fácil de modificar si cambian tarifas o fechas)
     // =========================================================================
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT_KthBXhF_gOeSLJAffc8Jq_LyLOkfAwc2TXRFEED2IT6-2ylG5xSodWzOdt0CEsG_w/exec";
-    // "auto" cambia solo según el calendario (FISS, San Valentín, Carnaval, Semana Santa, Halloween, Navidad).
-    // También puedes forzar uno fijo: "navidad", "fiss", "sanvalentin", "carnaval", "semanasanta", "halloween", "clasico"
-    const TEMA_CONFIG = "auto";
+    const TARIFAS = {
+      NAV_INICIO: "2026-12-15",
+      NAV_FIN: "2027-01-04",
+      CLUB_TRAMO_1_4: 7200,
+      CLUB_TRAMO_5_8: 3600,
+      CLUB_TRAMO_9_MAS: 1800,
+      CLUB_GRACIA_MIN: 30,
+      CLUB_NAV_EVENTUAL_MULT: 1.25,    // +25%
+      CLUB_NAV_RECURRENTE_MULT: 1.20,  // +20%
+      HOSP_NOCHE_1: 57600,
+      HOSP_NOCHE_2: 54000,
+      HOSP_NOCHE_3: 50400,
+      HOSP_NOCHE_4_MAS: 46800,
+      HOSP_NAVIDAD_NOCHE: 72000,       // $20 x 3.600
+      HOSP_RECARGO_DOMINGO: 14400,
+      HOSP_MAX_NOCHES_DOMINGO: 30,     // >30 noches no cobra domingos
+      HOSP_CHECKOUT_MIN: 10 * 60,      // 10:00 AM
+      HOSP_CHECKOUT_GRACIA: 30,        // hasta 10:30 AM
+      HOSP_HORA_EXTRA: 4000,
+      DESC_HERMANO: 0.10
+    };
 
-    // Cálculo automático de Domingo de Pascua (válido para cualquier año)
-    function calcularPascua(year) {
-      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4), k = c % 4;
-      const l = (32 + 2 * e + 2 * i - h - k) % 7;
-      const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=marzo, 4=abril
-      const day = ((h + l - 7 * m + 114) % 31) + 1;
-      return new Date(year, month - 1, day);
+    const MASCOTAS_TWD = [{"id":"2","n":"Alaska","r":"Pastor Alemán","c":"Mariangel Stehlik","dc":0,"dh":0,"s":""},{"id":"cc52a0b5","n":"Althom","r":"Pastor Belga Malinois","c":"Genesis Garcia","dc":0,"dh":0,"s":""},{"id":"1","n":"Apolo","r":"Pug","c":"Stephani Rangel","dc":0,"dh":0,"s":""},{"id":"3","n":"Apolo","r":"Husky Siberiano","c":"Enggie Vera","dc":0,"dh":0,"s":""},{"id":"89f411b2","n":"Apolo","r":"Rottweiler","c":"Yanecsa","dc":0,"dh":0,"s":""},{"id":"a6d48b00","n":"Apolo","r":"Beagle","c":"Yari","dc":0,"dh":0,"s":""},{"id":"41c6a957","n":"Apolo","r":"Golden Retriever","c":"Lizbeth Tovar","dc":23,"dh":7,"s":""},{"id":"a43547b8","n":"Apolo","r":"Bulldog Francés","c":"Sofi","dc":0,"dh":0,"s":""},{"id":"7d1d771a-e831-41ba-a9e6-3da8c0a03d4a","n":"Apolo","r":"Poodle","c":"Yarhemi Salazar","dc":0,"dh":0,"s":""},{"id":"4","n":"Aria","r":"Yorkshire Terrier","c":"Stephany Hinojosa","dc":0,"dh":0,"s":""},{"id":"5","n":"Aria","r":"Bull Terrier","c":"Marjorie Mattutat","dc":0,"dh":0,"s":""},{"id":"38dec3e5-d332-4153-a09b-049e11751bf3","n":"Aspen","r":"Pastor australiano","c":"Ananda Vasquez","dc":0,"dh":0,"s":""},{"id":"6","n":"Atenea","r":"Mestizo","c":"Karina Abreu","dc":23,"dh":7,"s":""},{"id":"4c477c21-2138-4776-9371-79f0db5936e8","n":"Atenea","r":"Rottweiler","c":"Mariana Sanchez","dc":0,"dh":0,"s":""},{"id":"660970ed","n":"Atenea Bebe","r":"Mestizo","c":"Yurli Garcia","dc":0,"dh":0,"s":""},{"id":"79d4cebf","n":"Athena","r":"Bulldog Francés","c":"Mayersit Alejandra","dc":0,"dh":0,"s":""},{"id":"aaea604b-a251-4309-aa70-f9f8c8b2b495","n":"Atlas","r":"Pitbull","c":"María Colina","dc":0,"dh":0,"s":""},{"id":"35785c8b","n":"Aurora","r":"5776cd57-7829-4769-939b-df64ea28a54f","c":"Oscar Lopez","dc":0,"dh":0,"s":"Niño"},{"id":"18ab922d-ea94-4ead-b00e-20a1271bc472","n":"Axi","r":"Yorkshire terrier standard","c":"Juan Manuel Zambrano","dc":0,"dh":0,"s":""},{"id":"8f5c77bd","n":"Bailey","r":"Poodle","c":"Daniela Carrero","dc":0,"dh":0,"s":""},{"id":"89f80151","n":"Barrido de Patio Principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"5f93341b","n":"Barrido despeje y limpieza de patio trasero","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"652e0599-4232-49e0-aba9-1cdcaadef266","n":"Bella","r":"Cocker","c":"Rosa Hernández","dc":0,"dh":0,"s":""},{"id":"690569d2-0680-4c9d-9486-f255e0ee60c8","n":"Bella","r":"Bulldog francés","c":"Jeckson Delgado","dc":0,"dh":0,"s":""},{"id":"b97b5481","n":"Benji","r":"Schnauzer","c":"Gaydee Shaiabwkw","dc":0,"dh":0,"s":""},{"id":"17303085-72f7-4938-bfdb-b1dfb9e0471f","n":"Benji","r":"Bulldog inglés","c":"Paola Arcilagos","dc":0,"dh":0,"s":""},{"id":"2444831f-f9a3-4c3f-81af-5b6a177cfeb5","n":"Benji","r":"Border collie","c":"Odaliz Figueroa","dc":0,"dh":0,"s":""},{"id":"441738be","n":"Billy","r":"Pug","c":"Katherine","dc":0,"dh":0,"s":""},{"id":"b50a3df1","n":"Blacky","r":"Shih Tzu","c":"Jaquelin","dc":0,"dh":0,"s":""},{"id":"2aec0dcb-2b6b-4971-97d0-80f786bb8bf9","n":"Blondie","r":"Poddle","c":"Wi Andreina Torres","dc":0,"dh":0,"s":""},{"id":"a6d86386","n":"Bolt","r":"Pomerania","c":"","dc":0,"dh":0,"s":""},{"id":"6ea8bbd4","n":"Bongo Ramón","r":"Erizo Africano","c":"Valeria Guerra","dc":0,"dh":0,"s":""},{"id":"7","n":"Bruno","r":"Doberman","c":"","dc":0,"dh":0,"s":""},{"id":"a68d569e","n":"Bruno","r":"Mestizo","c":"Annie","dc":0,"dh":0,"s":"Lobo"},{"id":"ebb61387","n":"Bruno","r":"Salchicha","c":"Marisela Jimenez Nava","dc":0,"dh":0,"s":""},{"id":"4b46bbc9-7cc7-4e58-a79e-aa7a3ae57064","n":"Bruno","r":"Chihuahua Pelo Largo","c":"David Festa","dc":0,"dh":0,"s":""},{"id":"dc0377b4-b3af-4ffd-a9ed-4fa68da901f4","n":"Bruno Rico","r":"Beagle","c":"Luis Rico","dc":13,"dh":2,"s":""},{"id":"04bcc5a0","n":"Bush","r":"Cocker Spaniel","c":"Marcos Fortoul","dc":0,"dh":0,"s":"Sacar la basura"},{"id":"074965b0","n":"Cacao","r":"Border Collie","c":"Dueño Decacao","dc":0,"dh":0,"s":""},{"id":"8","n":"Canela","r":"Golden Doodle","c":"Lucymar Guerrero","dc":0,"dh":0,"s":""},{"id":"c0b112ff-9a9c-4f02-b5f7-61efcb600b6c","n":"Canela","r":"French poodle mini toys","c":"Jacqueline De Carvalho","dc":0,"dh":0,"s":"YOGUI"},{"id":"cdbd3f70","n":"Canelo","r":"Basenji","c":"Betlehem Molina","dc":0,"dh":0,"s":""},{"id":"56a6f3d9-3058-4b76-954c-c2f1fbb13d93","n":"Channel","r":"Pug","c":"Stephany Diaz","dc":0,"dh":0,"s":""},{"id":"97189cd4","n":"Chase","r":"Akita Americano","c":"Josue","dc":0,"dh":0,"s":""},{"id":"9","n":"Chiqui","r":"Bulldog Francés","c":"Karina","dc":23,"dh":7,"s":""},{"id":"3eae80c8","n":"Chiqui","r":"Yorkshire Terrier","c":"Yolimar Parra","dc":0,"dh":0,"s":""},{"id":"3923a5ca","n":"Chispas","r":"Mestizo","c":"Claudia Manotas y Chispas","dc":13,"dh":5,"s":"Manotas"},{"id":"10","n":"Chloe","r":"Border Collie","c":"Nathalie Ramirez","dc":33,"dh":12,"s":"Milo"},{"id":"f16538ad","n":"Chloe Lassie","r":"Rough Collie","c":"Laura","dc":0,"dh":0,"s":""},{"id":"f8865ecf","n":"Coco","r":"Bulldog Francés","c":"Andrea Mejía","dc":0,"dh":0,"s":""},{"id":"679b9fd1-d141-454b-a4b8-d77f81478763","n":"Coco","r":"Yorkshire Terrier","c":"Teresa Valero","dc":0,"dh":0,"s":""},{"id":"216f3129","n":"Coki","r":"Mestizo","c":"Mariana Castro","dc":0,"dh":0,"s":""},{"id":"516125ac-e79c-4296-a4a0-9d10baa78234","n":"Cooper","r":"Terrier Escocés","c":"Ana Cecilia Vega Padilla","dc":0,"dh":0,"s":""},{"id":"92dad0ee-5301-4d12-a9a2-a9f63adc840f","n":"Coqueta","r":"Mestiza","c":"ANGELA PEÑA","dc":0,"dh":0,"s":""},{"id":"11","n":"Dacota","r":"Pitbull","c":"Camila Gomez","dc":13,"dh":5,"s":""},{"id":"12","n":"Dali","r":"Labrador Retriever","c":"Isabella Sánchez","dc":0,"dh":0,"s":""},{"id":"5d2c13de","n":"Desmalezar patio principal y zona de piedras grandes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"da0381c6","n":"Despeje y Barrido de Escaleras","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"bbad8a79","n":"Despeje y Peinado de Arena","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"35d816be","n":"Despeje zona de piedras y barrido de grama artificial y cuadro de cemento","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"71ace1d3","n":"Dibu","r":"Beagle","c":"Maria Gabriela Mijares","dc":0,"dh":0,"s":""},{"id":"5e0d6ff4","n":"Dollar","r":"Pitbull","c":"Dalia Gabriela","dc":0,"dh":0,"s":""},{"id":"02ea1a46","n":"Donald","r":"Cocker Spaniel","c":"Giovanna Cardenas","dc":0,"dh":0,"s":""},{"id":"eada1e78","n":"Emma","r":"Beagle","c":"Dueños Emma","dc":0,"dh":0,"s":""},{"id":"0d027e4f","n":"Enzo","r":"Golden Doodle","c":"Monica Amaya","dc":13,"dh":5,"s":""},{"id":"b09e316e","n":"Eros","r":"Golden Retriever","c":"Alondra Rangel","dc":0,"dh":0,"s":""},{"id":"ff5aaa07-ed72-43dd-a1e6-92636d37c7f1","n":"Eros","r":"Dalmata","c":"Yeinsson Gabriel Ruíz Cegarra","dc":0,"dh":0,"s":""},{"id":"5b869564","n":"Eros","r":"Pug","c":"","dc":0,"dh":0,"s":""},{"id":"22a64a29","n":"Eva","r":"Mestizo","c":"Yulianna Rodriguez","dc":0,"dh":0,"s":""},{"id":"6c20a476","n":"Fiona","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Trueno"},{"id":"4eefde55-1b89-4549-980b-4fb64f509f9d","n":"Firulais","r":"Mestizo","c":"Eymar Sánchez","dc":0,"dh":0,"s":""},{"id":"13","n":"Flicka","r":"Pastor Alemán","c":"Ydnar Morejón","dc":13,"dh":5,"s":""},{"id":"fc29493d","n":"Francia","r":"Salchicha","c":"Angelina dueña de Francia","dc":0,"dh":0,"s":""},{"id":"39df58c5-8286-4dda-bd62-29b8d97cc02e","n":"Frank","r":"Pug","c":"Yeidy Sierra","dc":0,"dh":0,"s":""},{"id":"14","n":"Frida","r":"Dogo Argentino","c":"Rafael","dc":0,"dh":0,"s":""},{"id":"03ae2803","n":"Gaia","r":"Pitbull","c":"Daniela Pereira","dc":0,"dh":0,"s":""},{"id":"121bdb1b","n":"Ganesho","r":"Golden Retriever","c":"Deynny Hussein","dc":0,"dh":0,"s":""},{"id":"15","n":"Gannicus","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Ragnar"},{"id":"cfa8c0f5-c90c-470a-8926-95c7f82347c9","n":"Glass","r":"Mestizo","c":"Eddy Torres","dc":0,"dh":0,"s":""},{"id":"7a173f83-f0e3-409f-943e-daeb2df2e628","n":"Haaland","r":"Pastor belga Malinois","c":"Camila Fajardo","dc":0,"dh":0,"s":"Luna"},{"id":"e9831377-8aae-4980-93ae-a03bde991353","n":"Hachi","r":"Husky siberiano","c":"Natalia Escalante","dc":0,"dh":0,"s":""},{"id":"ab19e05d","n":"Hank","r":"Labrador Retriever","c":"Nubia Pernia","dc":0,"dh":0,"s":""},{"id":"16","n":"Hera","r":"Pastor Ganadero Australiano","c":"Maria Jose Sanchez Hernández","dc":0,"dh":0,"s":""},{"id":"6685bdc2","n":"Horus","r":"Pomerania","c":"Jenny Mora","dc":0,"dh":0,"s":""},{"id":"e0d818ff","n":"Hunter","r":"Pitbull","c":"Francia","dc":0,"dh":0,"s":""},{"id":"d66ddbca","n":"Ice Bear","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Snow"},{"id":"88cde685","n":"Indiana","r":"Schnauzer","c":"Sonia Perez","dc":0,"dh":0,"s":""},{"id":"1a0c8bea","n":"Jeff","r":"Salchicha","c":"Angi Nikol","dc":0,"dh":0,"s":""},{"id":"eec785fc","n":"Kai","r":"Shih Tzu","c":"Julian Contreras","dc":0,"dh":0,"s":""},{"id":"6b3ad69d-11b9-4f1d-a286-21ab925e70d5","n":"Kai","r":"Husky","c":"Dianela Moncada","dc":0,"dh":0,"s":""},{"id":"17","n":"Kalha","r":"Malamute de Alaska","c":"Miriam Guevara","dc":23,"dh":11,"s":"Nala"},{"id":"a4cb2d28","n":"Kiara","r":"Rottweiler","c":"","dc":0,"dh":0,"s":""},{"id":"efaa1d50-a7a1-49ab-8138-d8553e6e7eba","n":"Kike","r":"Beagle Lemon","c":"Dayana Mora","dc":0,"dh":0,"s":""},{"id":"2132e3a1-e754-48cc-ab28-4f04cf01c387","n":"Kiko","r":"Mestizo","c":"Maria Garcia","dc":0,"dh":0,"s":""},{"id":"18","n":"Kira","r":"Whippet","c":"Carmen Ochoa Melgarejo","dc":13,"dh":5,"s":""},{"id":"a37e2fac","n":"Kira","r":"Border Collie","c":"Nathy Bohorquez","dc":33,"dh":12,"s":""},{"id":"225425b0","n":"Kira","r":"Husky Siberiano","c":"Alvaro Peña","dc":0,"dh":0,"s":""},{"id":"b0259392-c0d8-4974-90d6-9b2e74057275","n":"Kira","r":"Husky Siberiano","c":"Carlos Sosa","dc":0,"dh":0,"s":""},{"id":"785cb8eb","n":"Kira Businaro","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"19","n":"Koda","r":"Husky Siberiano","c":"Juan Miguel Contreras","dc":23,"dh":7,"s":""},{"id":"3ed89034","n":"Koda Hembra","r":"Mestizo","c":"Santiago Rueda","dc":0,"dh":0,"s":""},{"id":"21b6dca1-9009-45eb-8bc0-0fa98ca56926","n":"Kurama","r":"Pitbull Terrier","c":"María Briceño","dc":0,"dh":0,"s":""},{"id":"d5ddae50","n":"Kylo Ren","r":"Bulldog Francés","c":"Oscar Sánchez","dc":0,"dh":0,"s":""},{"id":"e6c075ba-2678-49a7-9758-e966f1a899ea","n":"Kyra Lulú","r":"Schnauzer Mini","c":"Gloria Carolina Salazar Herrera","dc":0,"dh":0,"s":""},{"id":"84f65908","n":"Leo","r":"Mestizo","c":"Mariangeles Moreno","dc":0,"dh":0,"s":""},{"id":"ebe8aecd","n":"Lilo","r":"Labrador Retriever","c":"Lisseth Colmenares","dc":0,"dh":0,"s":""},{"id":"dcde06a8","n":"Limpieza de areas comunes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"646f3107","n":"Limpieza de baño Principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"eb97be8f","n":"Limpieza de cuarto anexo","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"5de32796","n":"Limpieza de espacios y kennels utilizados","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"ae88cdc0","n":"Limpieza de las Gavetas de la cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"7f834e78","n":"Limpieza de Nevera y Microondas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"92a11226","n":"Limpieza de orines en patio principal","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"d35cd01a","n":"Limpieza de ventanas","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"91bf17c2","n":"Limpieza del A","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"1e8b1d52","n":"Limpieza y despeje de cocina","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"859b0e40","n":"Llenar pipotes","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"3c48308b","n":"Lobo","r":"Mestizo","c":"Annie","dc":0,"dh":0,"s":"Bruno"},{"id":"75706d79","n":"Lola","r":"Sabueso Fino Colombiano","c":"Maria Jose Torres","dc":23,"dh":7,"s":""},{"id":"39a6dba7","n":"Lorenzo","r":"Pastor Alemán","c":"Sara Colmenares","dc":0,"dh":0,"s":""},{"id":"20","n":"Lucca","r":"Pomerania","c":"","dc":0,"dh":0,"s":""},{"id":"21","n":"Lucky","r":"Shih Tzu","c":"Maria Auxiliadora Mendez","dc":0,"dh":0,"s":""},{"id":"f4e83660","n":"Luke","r":"Mestizo","c":"Daniel Becerra","dc":0,"dh":0,"s":""},{"id":"06030325-27bd-401f-98fb-b0b434acaf03","n":"Luna","r":"Yorkshire terrier","c":"Camila Fajardo","dc":0,"dh":0,"s":"Haaland"},{"id":"23","n":"Manotas","r":"Mestizo","c":"Claudia Manotas y Chispas","dc":13,"dh":5,"s":"Chispas"},{"id":"22","n":"Mateo","r":"Mestizo","c":"Belkis Moreno","dc":0,"dh":0,"s":""},{"id":"d87f9661","n":"Max","r":"Beagle","c":"Mama de max beagle","dc":0,"dh":0,"s":""},{"id":"72da04e7","n":"Max","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Mia, Toby"},{"id":"8c282d39","n":"Max","r":"Golden Retriever","c":"Keila Muñoz","dc":0,"dh":0,"s":""},{"id":"39457524","n":"Max Alejandro","r":"Beagle","c":"Carla Saenz","dc":0,"dh":0,"s":""},{"id":"f2f752d2","n":"Max Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Mia Copete"},{"id":"f008d765","n":"Max Gran Danes","r":"Gran danes","c":"Gregorio Freites","dc":0,"dh":0,"s":""},{"id":"3ec5bb63","n":"Max Rey","r":"Mestizo","c":"Thais Guerrero","dc":13,"dh":2,"s":""},{"id":"24","n":"Maxi","r":"Golden Retriever","c":"","dc":0,"dh":0,"s":""},{"id":"a90125d9","n":"Maximiliano","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Mia"},{"id":"8e48d7fc","n":"Maya","r":"Pomerania","c":"Dueños de Maya","dc":0,"dh":0,"s":""},{"id":"ad94b589","n":"Melman","r":"Cocker Spaniel","c":"Cecilia Pollero","dc":0,"dh":0,"s":""},{"id":"ff087fe6","n":"Mia","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Pantera"},{"id":"2acee47e","n":"Mia","r":"Yorkshire Terrier","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Toby"},{"id":"51fa7a07","n":"Mia","r":"Bulldog Francés","c":"Diana","dc":23,"dh":7,"s":"Maximiliano"},{"id":"9b1ed117-6213-47f7-96a9-815ff7b3c54d","n":"Mia","r":"Pomeranian mix","c":"Mariangel Paz","dc":23,"dh":7,"s":""},{"id":"781a45ef","n":"Mia Chihuahua","r":"Mestizo","c":"Yusbely Morales","dc":0,"dh":0,"s":""},{"id":"799cac66","n":"Mia Copete","r":"Cocker Spaniel","c":"Josybel","dc":0,"dh":0,"s":"Max Copete"},{"id":"14ed5130-62f6-46fc-863e-03de1e5dffad","n":"Mila","r":"Mestiza","c":"Edwuard Rodríguez","dc":0,"dh":0,"s":""},{"id":"25","n":"Milo","r":"Rough Collie","c":"Nathalie Ramirez","dc":33,"dh":12,"s":"Chloe"},{"id":"26","n":"Nala","r":"Mestizo","c":"Miriam Guevara","dc":23,"dh":5,"s":"Kalha"},{"id":"275c93d5","n":"Nala","r":"Husky Siberiano","c":"Maria de los Ángeles Materan","dc":0,"dh":0,"s":""},{"id":"9ca7b86d","n":"Nala","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Pascal"},{"id":"c138b15d-8349-41eb-af80-b7d4f9092d98","n":"Nala","r":"Pastor alemán","c":"Yolder Valencia","dc":0,"dh":0,"s":""},{"id":"11c2c200-61d5-4f00-8ba0-bf4ca0c6b730","n":"Negra","r":"Criolla","c":"Javier Chavarriaga","dc":0,"dh":0,"s":""},{"id":"1f5e7367","n":"Neno Jose","r":"Beagle","c":"Noe Sanchez","dc":0,"dh":0,"s":""},{"id":"27","n":"Niko","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Zeus"},{"id":"e196766f","n":"Nina","r":"Pastor Belga Malinois","c":"Wilmer Rojas","dc":0,"dh":0,"s":""},{"id":"005768c9","n":"Niño","r":"Husky Siberiano","c":"Oscar Lopez","dc":0,"dh":0,"s":"Aurora"},{"id":"28","n":"Nova","r":"Pastor Ganadero Australiano","c":"Santiago Insua","dc":23,"dh":7,"s":""},{"id":"29","n":"Nova","r":"Keeshond","c":"Adriana Rivera","dc":0,"dh":0,"s":""},{"id":"9313e3fc","n":"Odin","r":"Salchicha","c":"Alexandra Perez","dc":0,"dh":0,"s":""},{"id":"5776cd57-7829-4769-939b-df64ea28a54f","n":"Onix José Lopez","r":"Mestizo","c":"Juan Carlos Lopez Ramirez","dc":13,"dh":5,"s":""},{"id":"1ea8a860","n":"Oreo","r":"Mestizo","c":"Marielena Sánchez","dc":0,"dh":0,"s":""},{"id":"ba337ff1","n":"Orión","r":"Border Collie","c":"Odomaira Rosales","dc":0,"dh":12,"s":""},{"id":"69252c7e","n":"Osita","r":"Pomerania","c":"Paola","dc":0,"dh":0,"s":""},{"id":"4b176ae1","n":"Oso","r":"Husky Siberiano","c":"Ana Vasquez","dc":0,"dh":0,"s":""},{"id":"6b046ba6","n":"Ozu","r":"Border Collie","c":"Brayan Palmezano","dc":0,"dh":0,"s":""},{"id":"90b40db9","n":"Paco","r":"Beagle","c":"Nisberly Vivas","dc":0,"dh":0,"s":""},{"id":"30","n":"Paco Ulises","r":"Bulldog Francés","c":"Ivan Moreno","dc":13,"dh":2,"s":""},{"id":"b01c9b50","n":"Panda","r":"Pomerania","c":"Eliusth Gomez","dc":0,"dh":0,"s":""},{"id":"4139b679","n":"Pandora","r":"Pitbull","c":"Johana Garcia","dc":0,"dh":0,"s":""},{"id":"c7505893","n":"Pandora","r":"Rottweiler","c":"Gladihery Valera","dc":0,"dh":0,"s":""},{"id":"39046caf","n":"Pantera","r":"Mestizo","c":"Maria Atencio","dc":0,"dh":0,"s":"Mia"},{"id":"140fddab","n":"Pascal","r":"Border Collie","c":"Onika Rosales","dc":13,"dh":5,"s":"Nala"},{"id":"1807ee9b","n":"Pinky","r":"Yorkshire Terrier","c":"Dueña Pinky","dc":0,"dh":0,"s":""},{"id":"31","n":"Pola","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"6e917c09","n":"Pola","r":"Yorkshire Terrier","c":"Daniela Tellez","dc":0,"dh":0,"s":""},{"id":"32","n":"Polo","r":"Pitbull","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Rocky"},{"id":"33","n":"Polo","r":"Husky Siberiano","c":"Neysi Chacon","dc":33,"dh":12,"s":""},{"id":"0bc77b99","n":"Quesito","r":"Pitbull","c":"Silvia","dc":0,"dh":0,"s":""},{"id":"f2833f0c","n":"Quitar telarañas de toda la casa","r":"","c":"","dc":0,"dh":0,"s":""},{"id":"34","n":"Ragnar","r":"Golden Retriever","c":"Darlyn Chacon","dc":13,"dh":5,"s":"Gannicus"},{"id":"ff90f6db","n":"Ragnar","r":"Pitbull","c":"Dueño de Ragnar Pitbull","dc":0,"dh":0,"s":""},{"id":"9877ec0a","n":"Ragnar","r":"Husky Siberiano","c":"Freddyer","dc":0,"dh":0,"s":""},{"id":"9a5a6de0","n":"Rayo de Sol","r":"Mestizo","c":"Eliana Ceballos","dc":0,"dh":0,"s":""},{"id":"0cdec53d","n":"Renato","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"35","n":"Renzo","r":"Mestizo","c":"","dc":0,"dh":0,"s":""},{"id":"36","n":"Rocco","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Sophie"},{"id":"2637e463-3350-4445-8bdf-a03e57cc4997","n":"Rocco Delgado","r":"Cocker","c":"Ana Delgado","dc":28,"dh":10,"s":""},{"id":"37","n":"Rocky","r":"Rough Collie","c":"Coromoto Bustamante","dc":13,"dh":5,"s":""},{"id":"38","n":"Rocky","r":"Doberman","c":"Isabel Escalante","dc":13,"dh":5,"s":""},{"id":"559475d4","n":"Rocky","r":"Bulldog Francés","c":"Natalia Velasquez","dc":0,"dh":0,"s":"Polo"},{"id":"de62f5b7","n":"Rocky","r":"Boxer","c":"Camila Pinto","dc":0,"dh":0,"s":""},{"id":"8d7a087b-2a47-4195-93b7-078f76b7df41","n":"Rockyland","r":"Beagle","c":"Carmen Villamizar","dc":0,"dh":0,"s":""},{"id":"39","n":"Roma","r":"Pitbull","c":"Nerza","dc":0,"dh":0,"s":""},{"id":"aee9cb18","n":"Roma","r":"Maltipoo","c":"Kathina Marquez","dc":0,"dh":0,"s":""},{"id":"e9945b58-97a8-4f69-ba5a-b6b90321fb74","n":"Roma","r":"Doodle","c":"Maria Gabriela Paolini de Guerrero","dc":28,"dh":10,"s":""},{"id":"40","n":"Romeo","r":"Husky Siberiano","c":"Guirley Zambrano","dc":33,"dh":12,"s":""},{"id":"0870b960","n":"Roque","r":"Husky Siberiano","c":"Jose Reyes","dc":0,"dh":0,"s":""},{"id":"fb49d54b","n":"Rufus","r":"Bobtail","c":"Nancy","dc":33,"dh":12,"s":""},{"id":"b4060f6f","n":"Sacar la basura","r":"","c":"Marcos Fortoul","dc":0,"dh":0,"s":"Bush"},{"id":"0a61dc2c-640c-4b40-97a2-421a5980d7f7","n":"Salomon","r":"American shepherd","c":"Laura Mena","dc":13,"dh":5,"s":""},{"id":"41","n":"Sarabi","r":"Pitbull","c":"David Martinez","dc":0,"dh":0,"s":""},{"id":"59c598cf","n":"Selva","r":"","c":"Yeily Zambrano","dc":0,"dh":0,"s":""},{"id":"ddb76d9b","n":"Senna","r":"Pastor Belga Malinois","c":"Genessis Contreras","dc":0,"dh":0,"s":""},{"id":"26cbe33c","n":"Seul","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Snow"},{"id":"31e2090c","n":"Shannel","r":"Cocker Spaniel","c":"","dc":0,"dh":0,"s":""},{"id":"42","n":"Shantall","r":"Bulldog Inglés","c":"Jurbeth Martinez","dc":0,"dh":0,"s":""},{"id":"cc35c993","n":"Shika","r":"Mestizo","c":"Day Bermudez","dc":0,"dh":0,"s":""},{"id":"fab4514d","n":"Snow","r":"Samoyedo","c":"Andryth Zambrano","dc":0,"dh":0,"s":"Seul"},{"id":"961955de","n":"Snow","r":"Pomerania","c":"Jail Fernández","dc":0,"dh":0,"s":"Ice Bear"},{"id":"2d39b314","n":"Sophie","r":"Schnauzer","c":"Michel Merchan","dc":0,"dh":0,"s":"Rocco"},{"id":"43","n":"Spot","r":"Rottweiler","c":"Kelly Granados","dc":23,"dh":7,"s":""},{"id":"596589dd-f190-402c-bcc4-e406ef5ad3f8","n":"Taco","r":"Shih Tzu","c":"Jazmin Juliana Gomez Garcia","dc":0,"dh":0,"s":""},{"id":"8701141f","n":"Tequila","r":"Beagle","c":"Victor Lugo","dc":23,"dh":7,"s":""},{"id":"664741b2","n":"Theo","r":"Bulldog Inglés","c":"Gabriela Sayago","dc":23,"dh":7,"s":""},{"id":"44","n":"Thor","r":"Husky Siberiano","c":"Anna Prato","dc":0,"dh":0,"s":""},{"id":"36457651","n":"Thor Pomposo","r":"Husky Siberiano","c":"Jenny","dc":0,"dh":0,"s":""},{"id":"45","n":"Tobby Jose","r":"Yorkshire Terrier","c":"Brillith Moncada","dc":0,"dh":0,"s":""},{"id":"46","n":"Toby","r":"Beagle","c":"Angie Barrera","dc":0,"dh":0,"s":""},{"id":"4ac2978b","n":"Toby","r":"Pinscher","c":"Reich Torres","dc":0,"dh":0,"s":"Max, Mia"},{"id":"03995a9e","n":"Toby Rincón","r":"Pinscher","c":"Viviana Rincon","dc":0,"dh":0,"s":""},{"id":"9996c8f0","n":"Toddy","r":"Labrador Retriever","c":"Pedro Carrillo","dc":0,"dh":0,"s":""},{"id":"a54251e9-5fd9-40de-a3bb-a9a830b1f749","n":"Tokio","r":"Husky","c":"Maria Isabel Ruiz Huerfano","dc":0,"dh":0,"s":""},{"id":"47","n":"Tommy","r":"Poodle","c":"Elyka Rosales","dc":0,"dh":0,"s":""},{"id":"7156584d-dfd0-4a7f-a37b-d2d9187b5ae5","n":"Tommy","r":"Schnauzer","c":"Yessenia Dessireth Gelviz Gomez","dc":0,"dh":0,"s":""},{"id":"eb430c7e","n":"Toronto","r":"Pomerania","c":"Ambar Diaz","dc":31,"dh":16,"s":""},{"id":"3a4643f0","n":"Trueno","r":"Bulldog Francés","c":"Carla Aparicio","dc":0,"dh":0,"s":"Fiona"},{"id":"35030eb4-762a-427c-9c26-fe32d8e13dbe","n":"Trueno","r":"Rottweiler","c":"Jesús Roa","dc":0,"dh":0,"s":""},{"id":"1d612f11","n":"Tyrone","r":"Pitbull","c":"Emily Hagen","dc":0,"dh":0,"s":""},{"id":"8ff201db","n":"Tyson","r":"Pitbull","c":"Gustavo Rosario","dc":0,"dh":0,"s":""},{"id":"2d90e0d2-0372-4a7a-b6cd-41462cd5b7ac","n":"Vianna","r":"Golden Retriver","c":"Yrma Janeth Duque Gandica","dc":0,"dh":0,"s":""},{"id":"dba6fdff","n":"Violeta","r":"Schnauzer","c":"Sofia Braca","dc":0,"dh":0,"s":""},{"id":"558ca500","n":"Winston","r":"Mestizo","c":"Fiorella Calderon","dc":0,"dh":0,"s":""},{"id":"bea6c2d0-ae05-4db2-b0b6-45f6f6b7009f","n":"YOGUI","r":"French poodle mini toys","c":"Jacqueline De Carvalho","dc":0,"dh":0,"s":"Canela"},{"id":"4667cd3e","n":"Zaky","r":"Golden Retriever","c":"Mariela Galaviz Sanchez","dc":0,"dh":0,"s":""},{"id":"48","n":"Zeus","r":"Mucuchies","c":"Henry Luna","dc":0,"dh":0,"s":""},{"id":"49","n":"Zeus","r":"Yorkshire Terrier","c":"Nathalia","dc":0,"dh":0,"s":"Niko"},{"id":"94990328","n":"Zeus","r":"Golden Retriever","c":"Leonardo Molina","dc":0,"dh":0,"s":""},{"id":"fb35d38f-7684-42d9-b688-daa8063c06a2","n":"Zeus","r":"Mestizo","c":"Mariana Restrepo","dc":0,"dh":0,"s":""},{"id":"dd89c0db","n":"Zeus Bebé","r":"Mucuchies","c":"Yaddy Ruiz","dc":0,"dh":0,"s":""},{"id":"50","n":"Zoe","r":"Husky Siberiano","c":"Paola Ortega","dc":13,"dh":2,"s":""}];
+    let perroSeleccionado = null;
+    let modoActual = "club";
+    let ultimoResumenTexto = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtCop(n) {
+      return "$" + Math.round(n).toLocaleString("es-CO") + " COP";
+    }
+    function fmtUsd(n) {
+      return "$" + n.toFixed(2);
+    }
+    function fmtBs(n) {
+      return n.toLocaleString("es-VE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " Bs";
     }
 
-    function addDays(dateObj, days) {
-      const d = new Date(dateObj.getTime());
+    function esFechaNavidad(ymd) {
+      return ymd >= TARIFAS.NAV_INICIO && ymd <= TARIFAS.NAV_FIN;
+    }
+
+    function parseTimeToMin(hm) {
+      if (!hm || !hm.includes(":")) return 0;
+      const [h, m] = hm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function diffDays(ymdIni, ymdFin) {
+      const a = new Date(ymdIni + "T12:00:00");
+      const b = new Date(ymdFin + "T12:00:00");
+      return Math.round((b - a) / 86400000);
+    }
+
+    function addDaysYmd(ymd, days) {
+      const d = new Date(ymd + "T12:00:00");
       d.setDate(d.getDate() + days);
-      return d;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
-    function detectarTemaAutomatico(hoy) {
-      const y = hoy.getFullYear();
-      const m = hoy.getMonth() + 1; // 1..12
-      const d = hoy.getDate();
-      const hoyMid = new Date(y, m - 1, d);
-
-      // 1. Navidad: 15 nov al 6 ene
-      if ((m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 6)) return "navidad";
-
-      // 2. Feria Internacional de San Sebastián (San Cristóbal, 100% libre de crueldad): 10 al 31 ene
-      if (m === 1 && d >= 10 && d <= 31) return "fiss";
-
-      // 3. Carnavales (5 días antes del Martes de Carnaval hasta Martes de Carnaval)
-      const pascua = calcularPascua(y);
-      const martesCarnaval = addDays(pascua, -47);
-      const inicioCarnaval = addDays(martesCarnaval, -5);
-      if (hoyMid >= inicioCarnaval && hoyMid <= martesCarnaval) {
-        if (m === 2 && d === 14) return "sanvalentin";
-        return "carnaval";
-      }
-
-      // 4. San Valentín: 10 al 16 feb
-      if (m === 2 && d >= 10 && d <= 16) return "sanvalentin";
-
-      // 5. Semana Santa: Domingo de Ramos (-7 días) al Domingo de Pascua
-      const domingoRamos = addDays(pascua, -7);
-      if (hoyMid >= domingoRamos && hoyMid <= pascua) return "semanasanta";
-
-      // 6. Halloween: 15 oct al 2 nov
-      if ((m === 10 && d >= 15) || (m === 11 && d <= 2)) return "halloween";
-
-      return "clasico";
+    function getDayOfWeek(ymd) {
+      return new Date(ymd + "T12:00:00").getDay(); // 0 = Domingo
     }
 
-    // SVGs artesanales por temporada
-    const SVGS = {
-      santaHat: `<svg viewBox="0 0 90 90"><path d="M12 58 C18 20, 50 8, 76 28 C60 26, 48 38, 56 56 Z" fill="#d62828"/><path d="M22 50 C28 28, 48 18, 64 28" fill="none" stroke="#ff7675" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/><rect x="7" y="52" width="54" height="16" rx="8" fill="#fff" stroke="#e5e9ec" stroke-width="1.5"/><circle cx="77" cy="30" r="8.5" fill="#fff" stroke="#e5e9ec" stroke-width="1.5"/></svg>`,
-      reindeer: `<svg viewBox="0 0 180 90"><path d="M64 36 C56 22, 46 18, 42 8 M53 24 C45 24, 40 20, 36 16 M58 17 C60 11, 63 8, 66 5" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/><path d="M116 36 C124 22, 134 18, 138 8 M127 24 C135 24, 140 20, 144 16 M122 17 C120 11, 117 8, 114 5" fill="none" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="53" cy="40" rx="12" ry="6.5" transform="rotate(-22 53 40)" fill="#9c6644"/><ellipse cx="127" cy="40" rx="12" ry="6.5" transform="rotate(22 127 40)" fill="#9c6644"/><ellipse cx="90" cy="48" rx="34" ry="28" fill="#b07d56"/><ellipse cx="90" cy="59" rx="22" ry="15" fill="#e6ccb2"/><circle cx="76" cy="44" r="4" fill="#1a1a1a"/><circle cx="74.8" cy="42.6" r="1.4" fill="#fff"/><circle cx="104" cy="44" r="4" fill="#1a1a1a"/><circle cx="102.8" cy="42.6" r="1.4" fill="#fff"/><circle cx="90" cy="54" r="7" fill="#d62828"/><circle cx="87.8" cy="51.8" r="2.2" fill="#ff9f9f"/><path d="M84 64 Q90 69 96 64" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="36" cy="70" rx="13" ry="9" fill="#9c6644" stroke="#7f5539" stroke-width="1.5"/><ellipse cx="36" cy="74" rx="9" ry="5" fill="#4a301d"/><ellipse cx="144" cy="70" rx="13" ry="9" fill="#9c6644" stroke="#7f5539" stroke-width="1.5"/><ellipse cx="144" cy="74" rx="9" ry="5" fill="#4a301d"/></svg>`,
+    function formatFechaCorta(ymd) {
+      if (!ymd) return "";
+      const [y, m, d] = ymd.split("-");
+      return `${d}/${m}/${y}`;
+    }
 
-      fissHat: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="58" rx="36" ry="12" fill="#f3d186" stroke="#c99a3b" stroke-width="2"/><path d="M22 54 C24 28, 34 22, 45 22 C56 22, 66 28, 68 54 Z" fill="#f7dfa4" stroke="#c99a3b" stroke-width="2"/><path d="M23 48 Q45 54 67 48 L67 54 Q45 60 23 54 Z" fill="#d62828"/><circle cx="34" cy="51" r="3" fill="#f1c40f"/><circle cx="45" cy="52" r="3" fill="#2980b9"/><circle cx="56" cy="51" r="3" fill="#f1c40f"/></svg>`,
-      fissDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="42" rx="12" ry="18" transform="rotate(15 56 42)" fill="#8d5524"/><ellipse cx="124" cy="42" rx="12" ry="18" transform="rotate(-15 124 42)" fill="#8d5524"/><ellipse cx="90" cy="50" rx="32" ry="26" fill="#d49a6a"/><ellipse cx="90" cy="60" rx="18" ry="13" fill="#f6e3cf"/><circle cx="77" cy="46" r="4" fill="#1a1a1a"/><circle cx="103" cy="46" r="4" fill="#1a1a1a"/><ellipse cx="90" cy="54" rx="6" ry="4.5" fill="#2d3436"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="90" cy="24" rx="30" ry="7" fill="#f3d186" stroke="#c99a3b" stroke-width="1.8"/><path d="M72 22 C74 8, 106 8, 108 22 Z" fill="#f7dfa4" stroke="#c99a3b" stroke-width="1.8"/><rect x="72" y="18" width="36" height="4.5" fill="#d62828"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#d49a6a" stroke="#a87042" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#d49a6a" stroke="#a87042" stroke-width="1.5"/></svg>`,
+    function getTasas() {
+      const copUsd = Math.max(1, parseFloat($("tasaCopUsd").value) || 3490);
+      const vesUsd = Math.max(1, parseFloat($("tasaVesUsd").value) || 1090);
+      try {
+        localStorage.setItem("twd_tasa_cop", String(copUsd));
+        localStorage.setItem("twd_tasa_ves", String(vesUsd));
+      } catch (e) {}
+      return { copUsd, vesUsd };
+    }
 
-      heartCorner: `<svg viewBox="0 0 90 90"><path d="M45 74 C45 74 14 54 14 32 C14 20 24 12 35 14 C40 15 43 19 45 23 C47 19 50 15 55 14 C66 12 76 20 76 32 C76 54 45 74 45 74 Z" fill="#e84393"/><circle cx="36" cy="36" r="4" fill="#fff" opacity="0.9"/><circle cx="45" cy="31" r="4.2" fill="#fff" opacity="0.9"/><circle cx="54" cy="36" r="4" fill="#fff" opacity="0.9"/><ellipse cx="45" cy="46" rx="9" ry="7" fill="#fff" opacity="0.9"/></svg>`,
-      loveDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="44" rx="11" ry="18" transform="rotate(14 56 44)" fill="#a86b4c"/><ellipse cx="124" cy="44" rx="11" ry="18" transform="rotate(-14 124 44)" fill="#a86b4c"/><ellipse cx="90" cy="48" rx="32" ry="26" fill="#deb089"/><ellipse cx="90" cy="58" rx="18" ry="13" fill="#fff3e6"/><path d="M72 42 C72 38 77 38 77 42 C77 45 72 48 72 48 C72 48 67 45 67 42 C67 38 72 38 72 42 Z" fill="#e84393"/><path d="M108 42 C108 38 113 38 113 42 C113 45 108 48 108 48 C108 48 103 45 103 42 C103 38 108 38 108 42 Z" fill="#e84393"/><ellipse cx="90" cy="54" rx="5.5" ry="4" fill="#2d3436"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#deb089" stroke="#b3825b" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#deb089" stroke="#b3825b" stroke-width="1.5"/></svg>`,
+    function calcular() {
+      const { copUsd, vesUsd } = getTasas();
+      const lineas = [];
+      let totalCop = 0;
 
-      carnivalMask: `<svg viewBox="0 0 90 90"><path d="M10 46 C14 26, 36 28, 45 36 C54 28, 76 26, 80 46 C76 62, 58 64, 45 54 C32 64, 14 62, 10 46 Z" fill="#6c5ce7" stroke="#f1c40f" stroke-width="3"/><ellipse cx="29" cy="46" rx="9" ry="6" fill="#fff"/><ellipse cx="61" cy="46" rx="9" ry="6" fill="#fff"/><path d="M45 34 L38 14 L45 20 L52 14 Z" fill="#00cec9"/><circle cx="45" cy="36" r="4" fill="#fdcb6e"/></svg>`,
-      carnivalDog: `<svg viewBox="0 0 180 90"><ellipse cx="56" cy="44" rx="11" ry="18" transform="rotate(14 56 44)" fill="#7f5539"/><ellipse cx="124" cy="44" rx="11" ry="18" transform="rotate(-14 124 44)" fill="#7f5539"/><ellipse cx="90" cy="48" rx="32" ry="26" fill="#c68b59"/><path d="M58 44 C64 32, 82 34, 90 40 C98 34, 116 32, 122 44 C118 54, 102 56, 90 48 C78 56, 62 54, 58 44 Z" fill="#6c5ce7" stroke="#f1c40f" stroke-width="2"/><circle cx="76" cy="44" r="4.5" fill="#fff"/><circle cx="76" cy="44" r="2.5" fill="#1a1a1a"/><circle cx="104" cy="44" r="4.5" fill="#fff"/><circle cx="104" cy="44" r="2.5" fill="#1a1a1a"/><ellipse cx="90" cy="56" rx="6" ry="4.5" fill="#2d3436"/><path d="M84 64 Q90 69 96 64" fill="none" stroke="#5c3d28" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#c68b59" stroke="#99643a" stroke-width="1.5"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#c68b59" stroke="#99643a" stroke-width="1.5"/></svg>`,
+      if (modoActual === "club") {
+        const fecha = $("clubFecha").value || "2026-12-20";
+        const minIni = parseTimeToMin($("clubHoraIni").value);
+        const minFin = parseTimeToMin($("clubHoraFin").value);
+        const tipo = $("clubTipoCliente").value;
+        const descPct = Math.min(100, Math.max(0, parseFloat($("clubDescPct").value) || 0)) / 100;
+        const hermano = $("clubHermano").checked;
+        const esNav = esFechaNavidad(fecha);
 
-      easterEgg: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="48" rx="26" ry="33" fill="#74b9ff" stroke="#fff" stroke-width="2.5"/><path d="M21 44 Q33 36 45 44 T69 44" fill="none" stroke="#ffeaa7" stroke-width="5"/><path d="M22 58 Q34 50 45 58 T68 58" fill="none" stroke="#ff7675" stroke-width="5"/><circle cx="36" cy="30" r="3.5" fill="#fff"/><circle cx="52" cy="28" r="3.5" fill="#55efc4"/></svg>`,
-      easterBunny: `<svg viewBox="0 0 180 90"><ellipse cx="74" cy="24" rx="9" ry="22" transform="rotate(-10 74 24)" fill="#f8f9fa" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="74" cy="24" rx="4.5" ry="15" transform="rotate(-10 74 24)" fill="#ffb8c6"/><ellipse cx="106" cy="24" rx="9" ry="22" transform="rotate(10 106 24)" fill="#f8f9fa" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="106" cy="24" rx="4.5" ry="15" transform="rotate(10 106 24)" fill="#ffb8c6"/><ellipse cx="90" cy="52" rx="32" ry="25" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/><circle cx="77" cy="49" r="3.8" fill="#1a1a1a"/><circle cx="103" cy="49" r="3.8" fill="#1a1a1a"/><ellipse cx="90" cy="56" rx="5" ry="3.5" fill="#ff7675"/><path d="M84 62 Q90 67 96 62" fill="none" stroke="#636e72" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#ffffff" stroke="#dfe6e9" stroke-width="2"/></svg>`,
+        $("badgeNavClub").classList.toggle("hidden", !esNav);
 
-      witchHat: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="64" rx="36" ry="10" fill="#2c1654"/><path d="M22 62 L44 12 L68 62 Z" fill="#3c1e70"/><path d="M27 54 Q45 60 63 54 L65 61 Q45 67 25 61 Z" fill="#ff7f11"/><rect x="40" y="54" width="10" height="9" rx="2" fill="#ffd166"/></svg>`,
-      pumpkinPeeker: `<svg viewBox="0 0 180 90"><path d="M90 16 C92 8, 98 6, 102 10" fill="none" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="50" rx="20" ry="25" fill="#f3722c"/><ellipse cx="110" cy="50" rx="20" ry="25" fill="#f3722c"/><ellipse cx="90" cy="50" rx="24" ry="27" fill="#f8961e"/><polygon points="74,45 82,45 78,38" fill="#2c1654"/><polygon points="98,45 106,45 102,38" fill="#2c1654"/><path d="M76 58 Q90 68 104 58" fill="none" stroke="#2c1654" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="13" ry="9" fill="#2c1654"/><ellipse cx="142" cy="72" rx="13" ry="9" fill="#2c1654"/></svg>`
-    };
+        let minsTot = minFin - minIni;
+        if (minsTot <= 0) minsTot = 60;
+        const horasCobradas = Math.max(1, Math.ceil((minsTot - TARIFAS.CLUB_GRACIA_MIN) / 60));
 
-    const THEMES = {
-      clasico: { label: "Clásico", pill: "", garland: null, particles: null, logo: "", corner: "", peeker: "" },
-      navidad: {
-        label: "🎄 Navidad",
-        pill: "🎄 Edición Navideña",
-        garland: { type: "bulbs", colors: ["#ff3b3b", "#ffcf40", "#2ecc71", "#48dbfb"] },
-        particles: { chars: ["❄", "•"], color: "rgba(170,195,225,0.65)" },
-        logo: SVGS.santaHat,
-        corner: SVGS.santaHat,
-        peeker: SVGS.reindeer
-      },
-      fiss: {
-        label: "🎡 Feria San Sebastián",
-        pill: "🎡 Feria de San Sebastián · 100% Pet-Friendly",
-        garland: { type: "pennants", colors: ["#f1c40f", "#2980b9", "#e74c3c", "#ffffff"] },
-        particles: { chars: ["🎊", "✦", "•"], color: "rgba(235,160,20,0.65)" },
-        logo: SVGS.fissHat,
-        corner: SVGS.fissHat,
-        peeker: SVGS.fissDog
-      },
-      sanvalentin: {
-        label: "💘 San Valentín",
-        pill: "💘 Mes del Amor Perruno",
-        garland: { type: "emojis", chars: ["💖", "🐾", "💕", "❤️"] },
-        particles: { chars: ["♥", "♡"], color: "rgba(232,67,147,0.45)" },
-        logo: SVGS.heartCorner,
-        corner: SVGS.heartCorner,
-        peeker: SVGS.loveDog
-      },
-      carnaval: {
-        label: "🎭 Carnavales",
-        pill: "🎭 ¡Felices Carnavales!",
-        garland: { type: "pennants", colors: ["#6c5ce7", "#00cec9", "#fdcb6e", "#ff7675"] },
-        particles: { chars: ["●", "◆", "★"], color: "rgba(108,92,231,0.5)" },
-        logo: SVGS.carnivalMask,
-        corner: SVGS.carnivalMask,
-        peeker: SVGS.carnivalDog
-      },
-      semanasanta: {
-        label: "🐣 Semana Santa",
-        pill: "🐣 Edición de Pascua",
-        garland: { type: "emojis", chars: ["🌼", "🐣", "🌸", "🐾"] },
-        particles: { chars: ["✿", "❀"], color: "rgba(116,185,255,0.55)" },
-        logo: SVGS.easterEgg,
-        corner: SVGS.easterEgg,
-        peeker: SVGS.easterBunny
-      },
-      halloween: {
-        label: "🎃 Halloween",
-        pill: "🎃 Edición Halloween",
-        garland: { type: "bulbs", colors: ["#ff7f11", "#8e44ad", "#2ecc71", "#ffd166"] },
-        particles: { chars: ["✦", "🦇", "•"], color: "rgba(142,68,173,0.5)" },
-        logo: SVGS.witchHat,
-        corner: SVGS.witchHat,
-        peeker: SVGS.pumpkinPeeker
-      }
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    const albumParam = params.get("album") || "";
-    const idParam = params.get("id") || "";
-    let dateParam = params.get("date") || "";
-    let currentTheme = (params.get("tema") && THEMES[params.get("tema")])
-      ? params.get("tema")
-      : (TEMA_CONFIG === "auto" ? detectarTemaAutomatico(new Date()) : (THEMES[TEMA_CONFIG] ? TEMA_CONFIG : "clasico"));
-
-    let lastLoadedData = null;
-
-    function aplicarTema(themeKey) {
-      currentTheme = THEMES[themeKey] ? themeKey : "clasico";
-      const t = THEMES[currentTheme];
-
-      document.body.className = currentTheme === "clasico" ? "" : `has-theme theme-${currentTheme}`;
-      document.getElementById("logoBadge").innerHTML = t.logo || "";
-      document.getElementById("themePill").textContent = t.pill || "";
-
-      // Guirnalda
-      const gBox = document.getElementById("garlandItems");
-      gBox.innerHTML = "";
-      if (t.garland) {
-        const count = 14;
-        for (let i = 0; i < count; i++) {
-          const el = document.createElement("span");
-          if (t.garland.type === "bulbs") {
-            const c = t.garland.colors[i % t.garland.colors.length];
-            el.className = "bulb";
-            el.style.background = c;
-            el.style.boxShadow = `0 2px 10px ${c}`;
-            el.style.animationDelay = ((i % 4) * 0.4) + "s";
-          } else if (t.garland.type === "pennants") {
-            el.className = "pennant";
-            el.style.borderTopColor = t.garland.colors[i % t.garland.colors.length];
-          } else {
-            el.className = "garland-emoji";
-            el.textContent = t.garland.chars[i % t.garland.chars.length];
-            el.style.animationDelay = ((i % 4) * 0.45) + "s";
-          }
-          gBox.appendChild(el);
+        let base = 0;
+        if (horasCobradas <= 4) {
+          base = horasCobradas * TARIFAS.CLUB_TRAMO_1_4;
+        } else if (horasCobradas <= 8) {
+          base = 4 * TARIFAS.CLUB_TRAMO_1_4 + (horasCobradas - 4) * TARIFAS.CLUB_TRAMO_5_8;
+        } else {
+          base = 4 * TARIFAS.CLUB_TRAMO_1_4 + 4 * TARIFAS.CLUB_TRAMO_5_8 + (horasCobradas - 8) * TARIFAS.CLUB_TRAMO_9_MAS;
         }
-      }
 
-      // Partículas
-      const pBox = document.getElementById("particlesContainer");
-      pBox.innerHTML = "";
-      if (t.particles) {
-        for (let i = 0; i < 16; i++) {
-          const p = document.createElement("span");
-          p.className = "particle";
-          p.textContent = t.particles.chars[i % t.particles.chars.length];
-          p.style.color = t.particles.color;
-          p.style.left = (Math.random() * 100) + "%";
-          p.style.fontSize = (9 + Math.random() * 8) + "px";
-          p.style.animationDuration = (7 + Math.random() * 7) + "s";
-          p.style.animationDelay = (Math.random() * 6) + "s";
-          pBox.appendChild(p);
+        const durHrs = Math.floor(minsTot / 60);
+        const durMins = minsTot % 60;
+        lineas.push(`<div>• Duración: <b>${durHrs}h ${String(durMins).padStart(2, "0")}m</b> → <b>${horasCobradas} h</b> facturables (${fmtCop(base)})</div>`);
+
+        let sub = base;
+        if (descPct > 0) {
+          sub = sub * (1 - descPct);
+          lineas.push(`<div>• Descuento plan (${Math.round(descPct * 100)}%): <b>${fmtCop(sub)}</b></div>`);
         }
+
+        if (esNav) {
+          const mult = tipo === "recurrente" ? TARIFAS.CLUB_NAV_RECURRENTE_MULT : TARIFAS.CLUB_NAV_EVENTUAL_MULT;
+          const pctLabel = tipo === "recurrente" ? "+20% recurrente" : "+25% eventual";
+          sub = sub * mult;
+          lineas.push(`<div class="text-rose-300">• Recargo navideño (${pctLabel}): <b>${fmtCop(sub)}</b></div>`);
+        }
+
+        if (hermano) {
+          sub = sub * (1 - TARIFAS.DESC_HERMANO);
+          lineas.push(`<div>• Descuento 2do hermano (-10%): <b>${fmtCop(sub)}</b></div>`);
+        }
+
+        totalCop = Math.round(sub);
+        const usd = totalCop / copUsd;
+        const bs = usd * vesUsd;
+
+        ultimoResumenTexto =
+          (`🐾 *Presupuesto Club Canino${perroSeleccionado ? " (" + perroSeleccionado.n + ")" : ""} — The Walking Dog*\n`) +
+          `📅 Fecha: ${formatFechaCorta(fecha)}\n` +
+          `🕒 Horario: ${$("clubHoraIni").value} a ${$("clubHoraFin").value} (${horasCobradas} h)\n` +
+          (esNav ? `🎄 Tarifa navideña aplicada\n` : ``) +
+          `*Total:* *${fmtCop(totalCop)}*\n` +
+          `_(Ref. USD: ${fmtUsd(usd)} | Ref. Bs: ${fmtBs(bs)})_`;
+
+      } else {
+        const fIni = $("hospFechaIni").value || "2026-12-20";
+        const fFinRaw = $("hospFechaFin").value || "2026-12-24";
+        let noches = diffDays(fIni, fFinRaw);
+        if (noches < 1) noches = 1;
+        const fFinEfectiva = addDaysYmd(fIni, noches);
+
+        const minSalida = parseTimeToMin($("hospHoraFin").value);
+        const descPct = Math.min(100, Math.max(0, parseFloat($("hospDescPct").value) || 0)) / 100;
+        const traslado = $("hospTraslado").checked;
+        const hermano = $("hospHermano").checked;
+
+        let tarifaReg = TARIFAS.HOSP_NOCHE_4_MAS;
+        if (noches === 1) tarifaReg = TARIFAS.HOSP_NOCHE_1;
+        else if (noches === 2) tarifaReg = TARIFAS.HOSP_NOCHE_2;
+        else if (noches === 3) tarifaReg = TARIFAS.HOSP_NOCHE_3;
+
+        let nNav = 0;
+        let nDom = 0;
+        for (let i = 0; i < noches; i++) {
+          const ymd = addDaysYmd(fIni, i);
+          if (esFechaNavidad(ymd)) nNav++;
+          if (getDayOfWeek(ymd) === 0) nDom++;
+        }
+        const nReg = noches - nNav;
+        $("badgeNavHosp").classList.toggle("hidden", nNav === 0);
+
+        const montoReg = nReg * tarifaReg;
+        const montoNav = nNav * TARIFAS.HOSP_NAVIDAD_NOCHE;
+        if (nReg > 0) lineas.push(`<div>• ${nReg} noche(s) regular(es) × ${fmtCop(tarifaReg)}: <b>${fmtCop(montoReg)}</b></div>`);
+        if (nNav > 0) lineas.push(`<div class="text-rose-300">• ${nNav} noche(s) navideña(s) × ${fmtCop(TARIFAS.HOSP_NAVIDAD_NOCHE)}: <b>${fmtCop(montoNav)}</b></div>`);
+
+        let montoDom = 0;
+        if (noches > TARIFAS.HOSP_MAX_NOCHES_DOMINGO) {
+          lineas.push(`<div class="text-emerald-300">• Estadía > 30 noches (${noches}n): <b>sin recargo dominical</b></div>`);
+        } else if (nDom > 0) {
+          montoDom = nDom * TARIFAS.HOSP_RECARGO_DOMINGO;
+          lineas.push(`<div>• ${nDom} noche(s) de domingo × ${fmtCop(TARIFAS.HOSP_RECARGO_DOMINGO)}: <b>${fmtCop(montoDom)}</b></div>`);
+        }
+
+        let montoExtra = 0;
+        const excesoMin = minSalida - TARIFAS.HOSP_CHECKOUT_MIN;
+        if (!traslado && excesoMin > TARIFAS.HOSP_CHECKOUT_GRACIA) {
+          montoExtra = Math.round((excesoMin / 60) * TARIFAS.HOSP_HORA_EXTRA);
+          lineas.push(`<div>• Check-out pasado (${excesoMin} min tras 10:00 AM): <b>${fmtCop(montoExtra)}</b></div>`);
+        } else if (excesoMin > 0 && excesoMin <= TARIFAS.HOSP_CHECKOUT_GRACIA) {
+          lineas.push(`<div class="text-emerald-300">• Check-out dentro de gracia (10:00–10:30 AM): <b>$0</b></div>`);
+        }
+
+        let sub = montoReg + montoNav + montoDom + montoExtra;
+        if (descPct > 0) {
+          sub = sub * (1 - descPct);
+          lineas.push(`<div>• Descuento Hospedaje (${Math.round(descPct * 100)}%): <b>${fmtCop(sub)}</b></div>`);
+        }
+        if (hermano) {
+          sub = sub * (1 - TARIFAS.DESC_HERMANO);
+          lineas.push(`<div>• Descuento 2do hermano (-10%): <b>${fmtCop(sub)}</b></div>`);
+        }
+
+        totalCop = Math.round(sub);
+        const usd = totalCop / copUsd;
+        const bs = usd * vesUsd;
+
+        ultimoResumenTexto =
+          (`🏨 *Presupuesto Hospedaje${perroSeleccionado ? " (" + perroSeleccionado.n + ")" : ""} — The Walking Dog*\n`) +
+          `📅 Del ${formatFechaCorta(fIni)} al ${formatFechaCorta(fFinEfectiva)} (${noches} noches)\n` +
+          `🕙 Check-out: ${$("hospHoraFin").value}\n` +
+          `*Total:* *${fmtCop(totalCop)}*\n` +
+          `_(Ref. USD: ${fmtUsd(usd)} | Ref. Bs: ${fmtBs(bs)})_`;
       }
 
-      // Actualizar botones de demo si están visibles
-      document.querySelectorAll(".demo-theme-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.theme === currentTheme);
+      const usdTotal = totalCop / copUsd;
+      const bsTotal = usdTotal * vesUsd;
+      $("resTotalCop").textContent = fmtCop(totalCop);
+      $("resRefs").textContent = `Ref. USD: ${fmtUsd(usdTotal)} | Ref. Bs: ${fmtBs(bsTotal)} (Tasa: ${copUsd.toLocaleString("es-CO")})`;
+      $("resDesglose").innerHTML = lineas.join("");
+    }
+
+    function setTab(tab) {
+      modoActual = tab;
+      if (tab === "club") {
+        $("tabClub").className = "tab-active py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5";
+        $("tabHosp").className = "tab-inactive py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5";
+        $("secClub").classList.remove("hidden");
+        $("secHosp").classList.add("hidden");
+      } else {
+        $("tabHosp").className = "tab-active py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5";
+        $("tabClub").className = "tab-inactive py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5";
+        $("secHosp").classList.remove("hidden");
+        $("secClub").classList.add("hidden");
+      }
+      calcular();
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      setTimeout(() => t.classList.add("opacity-0"), 2200);
+    }
+
+    function copiarTexto() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ultimoResumenTexto).then(() => {
+          showToast("¡Presupuesto copiado para WhatsApp!");
+        }).catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const ta = document.createElement("textarea");
+      ta.value = ultimoResumenTexto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("¡Presupuesto copiado para WhatsApp!");
+      } catch (e) {
+        showToast("No se pudo copiar automáticamente");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function aplicarPreset(key) {
+      if (key === "club_nav_ev") {
+        setTab("club");
+        function renderListaPerros(q) {
+        const cont = $("listaPerros");
+        const term = (q || "").trim().toLowerCase();
+        const matches = term
+          ? MASCOTAS_TWD.filter((p) =>
+              p.n.toLowerCase().includes(term) ||
+              p.r.toLowerCase().includes(term) ||
+              p.c.toLowerCase().includes(term)
+            ).sort((a, b) => (b.dc - a.dc) || a.n.localeCompare(b.n)).slice(0, 30)
+          : MASCOTAS_TWD.filter((p) => p.dc > 0 || p.dh > 0).slice(0, 50);
+        if (matches.length === 0) {
+          cont.innerHTML = '<div class="px-3 py-2.5 text-xs text-slate-400">Sin coincidencias (puedes ingresar el % manual)</div>';
+          cont.classList.remove("hidden");
+          return;
+        }
+        cont.innerHTML = matches.map((p) => {
+          const descInfo = (p.dc > 0 || p.dh > 0) ? `Club ${p.dc}% · Hosp ${p.dh}%` : "Eventual (0%)";
+          const ownerTxt = p.c ? ` · ${p.c}` : "";
+          return `<button type="button" data-pet-id="${p.id}" class="pet-opt w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">${p.n} <span class="text-xs font-normal text-slate-500">(${p.r || "Perro"}${ownerTxt})</span></div>
+              <div class="text-[11px] text-slate-500">${descInfo}${p.s ? " · Hermanos: " + p.s : ""}</div>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.dc > 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}">${p.dc > 0 ? p.dc + "%" : "0%"}</span>
+          </button>`;
+        }).join("");
+        cont.classList.remove("hidden");
+      }
+
+      function seleccionarPerro(p) {
+        perroSeleccionado = p;
+        $("buscadorPerro").value = `${p.n}${p.c ? " (" + p.c + ")" : ""}`;
+        $("listaPerros").classList.add("hidden");
+        $("btnLimpiarPerro").classList.remove("hidden");
+
+        $("clubDescPct").value = String(p.dc);
+        $("clubTipoCliente").value = p.dc > 0 ? "recurrente" : "eventual";
+        $("hospDescPct").value = String(p.dh);
+
+        const info = $("perroSeleccionadoInfo");
+        const sibMsg = p.s ? `<span class="text-amber-800 font-medium">Hermanos: ${p.s}</span>` : "";
+        info.innerHTML = `<span>🐶 <b>${p.n}</b>: Club <b>${p.dc}%</b> · Hosp <b>${p.dh}%</b></span>${sibMsg}`;
+        info.classList.remove("hidden");
+        calcular();
+      }
+
+      function limpiarPerro() {
+        perroSeleccionado = null;
+        $("buscadorPerro").value = "";
+        $("listaPerros").classList.add("hidden");
+        $("btnLimpiarPerro").classList.add("hidden");
+        $("perroSeleccionadoInfo").classList.add("hidden");
+        $("clubDescPct").value = "0";
+        $("clubTipoCliente").value = "eventual";
+        $("hospDescPct").value = "0";
+        calcular();
+      }
+
+      $("buscadorPerro").addEventListener("input", (e) => renderListaPerros(e.target.value));
+      $("buscadorPerro").addEventListener("focus", (e) => { if (!perroSeleccionado) renderListaPerros(e.target.value); });
+      $("buscadorPerro").addEventListener("click", (e) => { if (!perroSeleccionado) renderListaPerros(e.target.value); });
+      $("btnLimpiarPerro").addEventListener("click", limpiarPerro);
+      $("listaPerros").addEventListener("click", (e) => {
+        const btn = e.target.closest(".pet-opt");
+        if (!btn) return;
+        const p = MASCOTAS_TWD.find((x) => x.id === btn.dataset.petId);
+        if (p) seleccionarPerro(p);
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#buscadorPerro") && !e.target.closest("#listaPerros")) {
+          $("listaPerros").classList.add("hidden");
+        }
       });
 
-      if (lastLoadedData) renderizarTodo(lastLoadedData);
-    }
-
-    function fmtCOP(n) {
-      return "$" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-    function fmtNum(n) {
-      return Number(n).toLocaleString("es-VE", { maximumFractionDigits: 2 });
-    }
-    function escapeHtml(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    const DEMO_DATA = {
-      ok: true,
-      album: "Polo (Mestizo) Chacon",
-      todayStr: "2026-11-26",
-      targetDate: "2026-11-26",
-      activeDates: ["2026-11-26", "2026-11-25"],
-      estadoCuenta: {
-        modoUSD: false,
-        saldoCOP: 1063296,
-        saldoUSD: 295.77,
-        refVES: 327713,
-        tasas: { copUsd: 3595, vesUsd: 1108 },
-        descuentosMascotas: [{ nombre: "Polo", descHospedaje: 0.12, descClub: 0.33 }],
-        multiplesMascotas: false,
-        pendientes: [
-          { icono: "🏨", descripcion: "Hospedaje del 23 al 26 de octubre", faltaEv: 145728, pagadoEv: 0, descPct: 0.12 },
-          { icono: "🚗", descripcion: "Traslado Ida y Vuelta del 23 de octubre", faltaEv: 21600, pagadoEv: 0, descPct: 0 },
-          { icono: "🏨", descripcion: "Hospedaje del 30 de octubre al 10 de noviembre", faltaEv: 478368, pagadoEv: 0, descPct: 0.12 },
-          { icono: "📅", descripcion: "Plan de Paseos Caninos de Noviembre", faltaEv: 288000, pagadoEv: 0, descPct: 0 },
-          { icono: "🚿", descripcion: "Baño higiénico del 10 de noviembre", faltaEv: 108000, pagadoEv: 0, descPct: 0 },
-          { icono: "🚗", descripcion: "Traslado Ida y Vuelta del 10 de noviembre", faltaEv: 21600, pagadoEv: 0, descPct: 0 }
-        ]
-      },
-      timeline: [
-        {
-          type: "report",
-          timeStr: "10:30",
-          text: "¡Hola! 🐾 <strong>Polo</strong> disfrutó muchísimo su mañana de socialización y juegos en el patio. Tomó agua, descansó tranquilo y se portó excelente con sus amigos."
-        },
-        {
-          type: "image",
-          timeStr: "11:15",
-          url: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80",
-          fallbackUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80"
-        },
-        {
-          type: "image",
-          timeStr: "14:20",
-          url: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80",
-          fallbackUrl: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
-        }
-      ]
-    };
-
-    function obtenerDecoracionFrame(mediaIndex) {
-      const t = THEMES[currentTheme];
-      if (!t || !t.corner || !t.peeker) return { cls: "", html: "" };
-      const mod = mediaIndex % 3;
-      if (mod === 1) {
-        return { cls: "has-peeker", html: `<div class="peeker-dec">${t.peeker}</div>` };
+      $("clubFecha").value = "2026-12-20";
+        $("clubHoraIni").value = "14:00";
+        $("clubHoraFin").value = "18:00";
+        $("clubTipoCliente").value = "eventual";
+        $("clubDescPct").value = "0";
+        $("clubHermano").checked = false;
+      } else if (key === "club_nav_rec") {
+        setTab("club");
+        $("clubFecha").value = "2026-12-20";
+        $("clubHoraIni").value = "14:00";
+        $("clubHoraFin").value = "18:00";
+        $("clubTipoCliente").value = "recurrente";
+        $("clubDescPct").value = "23";
+        $("clubHermano").checked = false;
+      } else if (key === "hosp_nav") {
+        setTab("hosp");
+        $("hospFechaIni").value = "2026-12-20";
+        $("hospFechaFin").value = "2026-12-24";
+        $("hospHoraFin").value = "10:00";
+        $("hospDescPct").value = "0";
+        $("hospTraslado").checked = false;
+        $("hospHermano").checked = false;
+      } else if (key === "hosp_largo") {
+        setTab("hosp");
+        $("hospFechaIni").value = "2026-12-01";
+        $("hospFechaFin").value = "2027-01-15";
+        $("hospHoraFin").value = "10:00";
+        $("hospDescPct").value = "0";
+        $("hospTraslado").checked = false;
+        $("hospHermano").checked = false;
       }
-      const side = mod === 0 ? "right" : "left";
-      return { cls: "has-corner", html: `<div class="corner-dec ${side}">${t.corner}</div>` };
+      calcular();
     }
 
-    async function cargarDiario(selectedDate) {
-      const usarDemo = !APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PEGA_AQUI") || (!albumParam && !idParam);
-      if (usarDemo) {
-        const banner = document.getElementById("demoBanner");
-        banner.style.display = "block";
-        const bar = document.getElementById("demoThemeBar");
-        if (!bar.hasChildNodes()) {
-          Object.keys(THEMES).forEach(k => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "demo-theme-btn" + (k === currentTheme ? " active" : "");
-            b.dataset.theme = k;
-            b.textContent = THEMES[k].label;
-            b.onclick = () => aplicarTema(k);
-            bar.appendChild(b);
-          });
-        }
-        lastLoadedData = DEMO_DATA;
-        renderizarTodo(DEMO_DATA);
-        return;
-      }
-
-      const keyBase = idParam ? ("id_" + idParam) : albumParam;
-      const lsKey = "twd_vip_" + keyBase.toLowerCase() + "_" + (selectedDate || "latest");
-      let shownFromCache = false;
+    // Inicialización
+    (function init() {
       try {
-        const cached = localStorage.getItem(lsKey);
-        if (cached) {
-          lastLoadedData = JSON.parse(cached);
-          renderizarTodo(lastLoadedData);
-          shownFromCache = true;
-        }
+        const c = localStorage.getItem("twd_tasa_cop");
+        const v = localStorage.getItem("twd_tasa_ves");
+        if (c) $("tasaCopUsd").value = c;
+        if (v) $("tasaVesUsd").value = v;
       } catch (e) {}
 
-      if (!shownFromCache) {
-        document.getElementById("timeline").innerHTML = `
-          <div class="loader-box">
-            <div class="spinner"></div>
-            <div>Cargando diario...</div>
-          </div>`;
-      }
+      $("clubFecha").value = "2026-12-20";
+      $("hospFechaIni").value = "2026-12-20";
+      $("hospFechaFin").value = "2026-12-24";
 
-      try {
-        let url = APPS_SCRIPT_URL + "?format=json" + (idParam ? ("&id=" + encodeURIComponent(idParam)) : ("&album=" + encodeURIComponent(albumParam)));
-        if (selectedDate) url += "&date=" + encodeURIComponent(selectedDate);
-        const resp = await fetch(url);
-        const data = await resp.json();
-        if (!data.ok) throw new Error(data.error || "No se pudo cargar el diario.");
-        try { localStorage.setItem(lsKey, JSON.stringify(data)); } catch (e) {}
-        lastLoadedData = data;
-        renderizarTodo(data);
-      } catch (err) {
-        if (!shownFromCache) {
-          document.getElementById("timeline").innerHTML = `
-            <div class="report-card" style="text-align:center;">
-              <p class="report-text">No pudimos cargar el diario en este momento. Intenta recargar la página en unos segundos 🐾</p>
-            </div>`;
-        }
-      }
-    }
+      $("tabClub").addEventListener("click", () => setTab("club"));
+      $("tabHosp").addEventListener("click", () => setTab("hosp"));
+      $("btnToggleTasas").addEventListener("click", () => $("panelTasas").classList.toggle("hidden"));
+      $("btnCopiar").addEventListener("click", copiarTexto);
 
-    function renderizarTodo(data) {
-      document.title = `${data.album} - Diario VIP`;
-      document.getElementById("subtitle").textContent = `La historia de ${data.album}`;
-
-      const sel = document.getElementById("historyDate");
-      sel.innerHTML = "";
-      if (!data.activeDates || data.activeDates.length === 0) {
-        sel.innerHTML = `<option value="${data.todayStr}">Hoy (Sin registros)</option>`;
-      } else {
-        data.activeDates.forEach(dStr => {
-          const [y, m, d] = dStr.split("-");
-          const display = `${d}/${m}/${y}`;
-          const label = dStr === data.todayStr ? `Hoy (${display})` : display;
-          const opt = document.createElement("option");
-          opt.value = dStr;
-          opt.textContent = label;
-          if (dStr === data.targetDate) opt.selected = true;
-          sel.appendChild(opt);
-        });
-      }
-
-      renderizarCuenta(data.estadoCuenta);
-
-      const tl = document.getElementById("timeline");
-      if (!data.timeline || data.timeline.length === 0) {
-        tl.innerHTML = `
-          <div style="text-align:center; padding: 36px 20px;">
-            <h3 style="color:#888; font-weight:600; margin-bottom:6px;">No hay registros 🐾</h3>
-            <p style="color:#777; margin:0;">No encontramos reportes ni fotos para este día.</p>
-          </div>`;
-        return;
-      }
-
-      tl.innerHTML = "";
-      let mediaCount = 0;
-
-      data.timeline.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "feed-item";
-
-        if (item.type === "report") {
-          div.innerHTML = `
-            <div class="time-badge">🤖 ${escapeHtml(item.timeStr)}</div>
-            <div class="report-card"><p class="report-text">${item.text}</p></div>`;
-        } else if (item.type === "image") {
-          const deco = obtenerDecoracionFrame(mediaCount++);
-          const imgUrl = escapeHtml(item.url);
-          const zoomUrl = escapeHtml(item.zoomUrl || item.url);
-          const fbUrl = escapeHtml(item.fallbackUrl || item.url);
-          div.innerHTML = `
-            <div class="time-badge">📸 ${escapeHtml(item.timeStr)}</div>
-            <div class="media-frame ${deco.cls}">
-              ${deco.html}
-              <div class="photo-wrap" onclick="abrirZoom('${zoomUrl}')">
-                <img src="${imgUrl}" loading="lazy" alt="Foto de mascota" onerror="this.onerror=null;this.src='${fbUrl}';">
-                <span class="zoom-hint">🔍 Tocar para ampliar</span>
-              </div>
-            </div>`;
-        } else if (item.type === "video") {
-          const deco = obtenerDecoracionFrame(mediaCount++);
-          const vidId = "vid_" + idx;
-          div.innerHTML = `
-            <div class="time-badge">🎥 ${escapeHtml(item.timeStr)}</div>
-            <div class="media-frame ${deco.cls}">
-              ${deco.html}
-              <div class="video-card" id="${vidId}">
-                <video controls playsinline webkit-playsinline preload="metadata" poster="${escapeHtml(item.posterUrl || "")}"
-                  onerror="fallbackVideo('${vidId}', '${escapeHtml(item.previewUrl)}')">
-                  <source src="${escapeHtml(item.streamUrl)}" type="video/mp4">
-                </video>
-              </div>
-            </div>`;
-        }
-        tl.appendChild(div);
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => aplicarPreset(btn.dataset.preset));
       });
-    }
 
-    function fallbackVideo(containerId, previewUrl) {
-      const el = document.getElementById(containerId);
-      if (!el || !previewUrl) return;
-      el.innerHTML = `<div class="video-fallback-wrap"><iframe src="${previewUrl}" allow="autoplay" allowfullscreen></iframe></div>`;
-    }
+      const inputs = [
+        "tasaCopUsd", "tasaVesUsd",
+        "clubFecha", "clubHoraIni", "clubHoraFin", "clubTipoCliente", "clubDescPct", "clubHermano",
+        "hospFechaIni", "hospFechaFin", "hospHoraFin", "hospDescPct", "hospTraslado", "hospHermano"
+      ];
+      inputs.forEach((id) => {
+        $(id).addEventListener("input", calcular);
+        $(id).addEventListener("change", calcular);
+      });
 
-    function renderizarCuenta(ec) {
-      const container = document.getElementById("accountContainer");
-      if (!ec) { container.innerHTML = ""; return; }
+      // Sincronizar automáticamente tipo cliente si ponen descuento > 0
+      $("clubDescPct").addEventListener("input", () => {
+        const v = parseFloat($("clubDescPct").value) || 0;
+        if (v > 0) $("clubTipoCliente").value = "recurrente";
+      });
 
-      const tieneDeuda = ec.modoUSD ? (ec.saldoUSD >= 0.5) : (ec.saldoCOP > 1000);
-      const tieneFavor = ec.modoUSD ? (ec.saldoUSD <= -0.5) : (ec.saldoCOP < -1000);
-
-      let montoPrincipal = "";
-      let refsTexto = "";
-      if (tieneDeuda) {
-        if (ec.modoUSD) {
-          montoPrincipal = `$${ec.saldoUSD.toFixed(2)} USD`;
-          refsTexto = `Ref. COP: ${fmtCOP(ec.saldoCOP)} COP`;
-          if (ec.refVES > 0) refsTexto += ` · Ref. Bs: ${fmtNum(ec.refVES)}`;
-        } else {
-          montoPrincipal = `${fmtCOP(ec.saldoCOP)} COP`;
-          refsTexto = `Ref. USD: $${Math.max(0, ec.saldoUSD).toFixed(2)}`;
-          if (ec.refVES > 0) refsTexto += ` · Ref. Bs: ${fmtNum(ec.refVES)}`;
-        }
-        refsTexto += ` · Tasa: ${fmtNum(ec.tasas.copUsd)}`;
-      } else if (tieneFavor) {
-        const fav = ec.modoUSD ? `$${Math.abs(ec.saldoUSD).toFixed(2)} USD` : `${fmtCOP(Math.abs(ec.saldoCOP))} COP`;
-        montoPrincipal = `✅ Al día (Saldo a favor: ${fav})`;
-      } else {
-        montoPrincipal = "✅ ¡Tu cuenta está al día!";
-      }
-
-      let benefitsHtml = "";
-      if (ec.descuentosMascotas && ec.descuentosMascotas.length > 0) {
-        const pills = [];
-        const showName = ec.descuentosMascotas.length > 1;
-        ec.descuentosMascotas.forEach(m => {
-          const pref = showName ? `${escapeHtml(m.nombre)}: ` : "";
-          if (m.descHospedaje > 0) pills.push(`<span class="benefit-pill">🏨 ${pref}${Math.round(m.descHospedaje * 100)}% dto. en Hospedaje</span>`);
-          if (m.descClub > 0) pills.push(`<span class="benefit-pill">🐾 ${pref}${Math.round(m.descClub * 100)}% dto. en Club Canino y horas extra</span>`);
-        });
-        if (pills.length > 0) benefitsHtml = `<div class="benefits-row">${pills.join("")}</div>`;
-      }
-
-      container.innerHTML = `
-        <div class="account-card ${tieneDeuda ? "" : "is-clear"}">
-          <div class="account-top">
-            <div>
-              <div class="account-label">${tieneDeuda ? "💳 Saldo pendiente en vivo" : "💳 Estado de cuenta"}</div>
-              <div class="account-amount">${montoPrincipal}</div>
-              ${refsTexto ? `<div class="account-refs">${refsTexto}</div>` : ""}
-            </div>
-            <button type="button" class="btn-descriptivo" onclick="abrirDescriptivo()">📋 Ver descriptivo</button>
-          </div>
-          ${benefitsHtml}
-        </div>`;
-
-      const list = document.getElementById("descList");
-      const totalArea = document.getElementById("descTotalArea");
-      if (tieneDeuda && ec.pendientes && ec.pendientes.length > 0) {
-        list.innerHTML = ec.pendientes.map(p => {
-          const icono = p.icono || "🐾";
-          const desc = p.descripcion || [p.fecha, p.servicio, p.detalle].filter(Boolean).join(" · ") || "Servicio pendiente";
-          const falta = Number(p.faltaEv ?? p.pendiente ?? p.monto ?? 0);
-          const pagado = Number(p.pagadoEv ?? p.pagado ?? 0);
-          const pct = Number(p.descPct || 0);
-          const pctTxt = Math.round(pct * 100);
-          let subHtml = "", priceHtml = "";
-          if (ec.modoUSD) {
-            priceHtml = `$${falta.toFixed(2)} USD`;
-            if (pct > 0 && pct < 1 && pagado === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: $${(falta / (1 - pct)).toFixed(2)} − ${pctTxt}% dto.</div>`;
-            else if (pagado > 0) subHtml = `<div class="desc-partial">Abono previo: $${pagado.toFixed(2)} USD</div>`;
-          } else {
-            priceHtml = `${fmtCOP(falta)} COP`;
-            if (pct > 0 && pct < 1 && pagado === 0) subHtml = `<div class="desc-sub">🎁 Plan activo: ${fmtCOP(Math.round(falta / (1 - pct)))} − ${pctTxt}% dto.</div>`;
-            else if (pagado > 0) subHtml = `<div class="desc-partial">Abono previo: ${fmtCOP(pagado)} COP</div>`;
-          }
-          return `<li class="desc-item"><div class="desc-left">${icono} ${escapeHtml(desc)}${subHtml}</div><div class="desc-price">${priceHtml}</div></li>`;
-        }).join("");
-
-        totalArea.innerHTML = `
-          <div class="desc-total-box">
-            <span class="desc-total-label">Total pendiente</span>
-            <span class="desc-total-val">${montoPrincipal}</span>
-          </div>
-          <div class="desc-footer-note">${refsTexto}</div>`;
-      } else {
-        list.innerHTML = `<li class="desc-item"><div class="desc-left">🐾 No tienes servicios pendientes por cancelar. ¡Gracias por confiar en nosotros!</div></li>`;
-        totalArea.innerHTML = "";
-      }
-    }
-
-    function abrirDescriptivo() { document.getElementById("descriptivoModal").classList.add("open"); }
-    function cerrarDescriptivo(ev) {
-      const m = document.getElementById("descriptivoModal");
-      if (!ev || ev.target === m || ev.target.classList.contains("modal-close")) m.classList.remove("open");
-    }
-
-    let zoomScale = 1, panX = 0, panY = 0;
-    let isDragging = false, startX = 0, startY = 0, pinchDist = 0, lastTap = 0;
-    const lb = document.getElementById("photoLightbox");
-    const lbImg = document.getElementById("lightboxImg");
-    const lbStage = document.getElementById("lightboxStage");
-
-    function applyTransform() { lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`; }
-    function abrirZoom(url) { zoomScale = 1; panX = 0; panY = 0; lbImg.src = url; applyTransform(); lb.classList.add("open"); }
-    function cerrarZoom() { lb.classList.remove("open"); }
-    function resetZoom() { zoomScale = 1; panX = 0; panY = 0; applyTransform(); }
-    function ajustarZoom(delta) {
-      zoomScale = Math.min(4, Math.max(1, zoomScale + delta));
-      if (zoomScale === 1) { panX = 0; panY = 0; }
-      applyTransform();
-    }
-
-    lbStage.addEventListener("click", (e) => { if (e.target === lbStage) cerrarZoom(); });
-    lbImg.addEventListener("touchend", (e) => {
-      const now = Date.now();
-      if (now - lastTap < 300 && e.touches.length === 0) {
-        if (zoomScale > 1) resetZoom();
-        else { zoomScale = 2.4; applyTransform(); }
-      }
-      lastTap = now; isDragging = false; pinchDist = 0;
-    });
-    lbImg.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 2) {
-        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      } else if (e.touches.length === 1 && zoomScale > 1) {
-        isDragging = true; startX = e.touches[0].clientX - panX; startY = e.touches[0].clientY - panY;
-      }
-    });
-    lbImg.addEventListener("touchmove", (e) => {
-      if (e.touches.length === 2 && pinchDist > 0) {
-        e.preventDefault();
-        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        zoomScale = Math.min(4, Math.max(1, zoomScale * (dist / pinchDist)));
-        pinchDist = dist;
-        if (zoomScale === 1) { panX = 0; panY = 0; }
-        applyTransform();
-      } else if (e.touches.length === 1 && isDragging && zoomScale > 1) {
-        e.preventDefault();
-        panX = e.touches[0].clientX - startX; panY = e.touches[0].clientY - startY;
-        applyTransform();
-      }
-    }, { passive: false });
-
-    document.getElementById("historyDate").addEventListener("change", (e) => {
-      const d = e.target.value;
-      if (!d) return;
-      if (lastLoadedData && lastLoadedData.timelineByDate && lastLoadedData.timelineByDate[d]) {
-        lastLoadedData.targetDate = d;
-        lastLoadedData.timeline = lastLoadedData.timelineByDate[d];
-        renderizarTodo(lastLoadedData);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        cargarDiario(d);
-      }
-    });
-
-    aplicarTema(currentTheme);
-    cargarDiario(dateParam);
+      calcular();
+    })();
   </script>
 </body>
 </html>
