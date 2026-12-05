@@ -142,13 +142,7 @@
       return out;
     }
 
-    const DEFAULT_STAFF = [
-      { id: "27387354", nombre: "Luis Alejandro Moreno", pin: "7354", roles: ["atencion", "cuidador", "paseador", "traslados"] },
-      { id: "32793283", nombre: "José Alejandro Morales", pin: "3283", roles: ["traslados", "paseador"] },
-      { id: "32888528", nombre: "Alexandra Sánchez", pin: "8528", roles: ["cuidador"] },
-      { id: "33254209", nombre: "Fiorella Baggieri", pin: "4209", roles: ["cuidador"] },
-      { id: "30352515", nombre: "Luis Alfonso Morales", pin: "2515", roles: ["cuidador", "paseador"] }
-    ];
+    const DEFAULT_STAFF = [{"id": "19975967", "nombre": "Luis Alejandro Moreno Castillo", "nombres": "Luis Alejandro", "apellidos": "Moreno Castillo", "cargo": "Propietario", "pin": "5967", "roles": ["atencion", "cuidador", "paseador", "traslados"]}, {"id": "27893727", "nombre": "Robert Enrique Varela Leon", "nombres": "Robert Enrique", "apellidos": "Varela Leon", "cargo": "Adiestrador Canino", "pin": "3727", "roles": ["cuidador"]}, {"id": "29928645", "nombre": "Jesus Guerrero", "nombres": "Jesus", "apellidos": "Guerrero", "cargo": "Paseador Canino", "pin": "8645", "roles": ["paseador"]}, {"id": "5639085", "nombre": "Miryam Márquez", "nombres": "Miryam", "apellidos": "Márquez", "cargo": "Peluquera Canina", "pin": "9085", "roles": ["cuidador"]}, {"id": "33254209", "nombre": "Fiorella Valeria Baggieri Calderón", "nombres": "Fiorella Valeria", "apellidos": "Baggieri Calderón", "cargo": "Cuidador Canino", "pin": "4209", "roles": ["cuidador"]}, {"id": "33254125", "nombre": "Cristofer José Ayala Morales", "nombres": "Cristofer José", "apellidos": "Ayala Morales", "cargo": "Cuidador Canino", "pin": "4125", "roles": ["cuidador"]}, {"id": "33367990", "nombre": "Brillit Carolina Niño Rodriguez", "nombres": "Brillit Carolina", "apellidos": "Niño Rodriguez", "cargo": "Cuidador Canino", "pin": "7990", "roles": ["cuidador"]}, {"id": "31800922", "nombre": "Camila Michelle Mora Colmenares", "nombres": "Camila Michelle", "apellidos": "Mora Colmenares", "cargo": "Cuidador Canino", "pin": "0922", "roles": ["cuidador"]}, {"id": "30352515", "nombre": "Luis Alfonso Morales Acosta", "nombres": "Luis Alfonso", "apellidos": "Morales Acosta", "cargo": "Cuidador Canino Nocturno", "pin": "2515", "roles": ["cuidador"]}, {"id": "32737128", "nombre": "Elizabeth Andreina Ceballos Varela", "nombres": "Elizabeth Andreina", "apellidos": "Ceballos Varela", "cargo": "Cuidador Canino", "pin": "7128", "roles": ["cuidador"]}, {"id": "29734890", "nombre": "Ruth Esther Angarita Sanabria", "nombres": "Ruth Esther", "apellidos": "Angarita Sanabria", "cargo": "Cuidador Canino", "pin": "4890", "roles": ["cuidador"]}, {"id": "32888528", "nombre": "Alexandra Sánchez", "nombres": "Alexandra", "apellidos": "Sánchez", "cargo": "Cuidador Canino", "pin": "8528", "roles": ["cuidador"]}, {"id": "32611011", "nombre": "Kelvin Rojas", "nombres": "Kelvin", "apellidos": "Rojas", "cargo": "Cuidador Canino Nocturno", "pin": "1011", "roles": ["cuidador"]}, {"id": "32458427", "nombre": "Atahualpa Vargas", "nombres": "Atahualpa", "apellidos": "Vargas", "cargo": "Cuidador Canino", "pin": "8427", "roles": ["cuidador"]}, {"id": "33368115", "nombre": "Mariana Delgado", "nombres": "Mariana", "apellidos": "Delgado", "cargo": "Cuidador Canino", "pin": "8115", "roles": ["cuidador"]}, {"id": "32932731", "nombre": "Valeria Sánchez", "nombres": "Valeria", "apellidos": "Sánchez", "cargo": "Cuidador Canino", "pin": "2731", "roles": ["cuidador"]}, {"id": "33852003", "nombre": "Alejandro Orozco", "nombres": "Alejandro", "apellidos": "Orozco", "cargo": "Cuidador", "pin": "2003", "roles": ["cuidador"]}, {"id": "32793283", "nombre": "Jose Alejandro Morales Acosta", "nombres": "Jose Alejandro", "apellidos": "Morales Acosta", "cargo": "Transportista", "pin": "3283", "roles": ["traslados"]}, {"id": "31432122", "nombre": "Mayton Yexied Suárez Rey", "nombres": "Mayton Yexied", "apellidos": "Suárez Rey", "cargo": "Cuidador Canino", "pin": "2122", "roles": ["cuidador"]}];
 
     const MODULES = {
       cuidador: {
@@ -280,7 +274,8 @@
 
     function renderStaffSelect() {
       const sLblMap = buildStaffLabelMap(staffList);
-      $("pStaff").innerHTML = staffList.map((s) => `<option value="${s.id}">${sLblMap[String(s.id)] || s.nombre}</option>`).join("");
+      const sorted = [...staffList].sort((a, b) => (sLblMap[String(a.id)] || a.nombre).localeCompare(sLblMap[String(b.id)] || b.nombre, "es"));
+      $("pStaff").innerHTML = sorted.map((s) => `<option value="${s.id}">${sLblMap[String(s.id)] || s.nombre}</option>`).join("");
     }
 
     (function init() {
@@ -309,6 +304,21 @@
         $("pErr").classList.add("hidden");
       }
       $("btnTogglePinSetup").addEventListener("click", () => setPinSetupMode(!isPinSetupMode));
+      
+      if (navigator.onLine && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+        fetch(API_URL + "?action=cuidadores_init").then((r) => r.json()).then((d) => {
+          if (d && d.ok && Array.isArray(d.staff) && d.staff.length) {
+            staffList = d.staff.map((x) => {
+              const ex = staffList.find((y) => String(y.id) === String(x.id));
+              return Object.assign({}, ex || {}, x);
+            });
+            const curVal = $("pStaff").value;
+            renderStaffSelect();
+            if (curVal) $("pStaff").value = curVal;
+          }
+        }).catch(() => {});
+      }
+
       $("pStaff").addEventListener("change", async () => {
         const wid = $("pStaff").value;
         if (!wid || !navigator.onLine || (window.location.protocol !== "http:" && window.location.protocol !== "https:")) return;
