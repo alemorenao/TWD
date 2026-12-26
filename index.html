@@ -4,348 +4,377 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
   <title>Diario VIP · The Walking Dog</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #0f1014;
-      --card: #181a21;
-      --card-2: #20232d;
-      --border: #2c303d;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
-      --accent: #cc0000;
-      --accent-2: #ef4444;
-      --gold: #f59e0b;
-      --ok: #10b981;
-      --hero-grad: linear-gradient(135deg, #2b0707 0%, #14151b 65%, #1d1010 100%);
+      --bg-main: #f4f6f8;
+      --bg-card: #ffffff;
+      --brand-primary: #cc0000;
+      --brand-secondary: #1a1a1a;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --ok-green: #009473;
+      --wa-green: #25D366;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+      padding: 14px 14px 112px 14px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Temas de temporada (modo claro) */
+    .season-badge {
+      display: none;
+      font-size: 11.5px; font-weight: 800; padding: 4px 12px;
+      border-radius: 999px; margin: 0 0 10px 0; letter-spacing: 0.2px;
     }
     body.theme-navidad {
-      --bg: #0c1310;
-      --card: #131f1a;
-      --card-2: #192922;
-      --border: #264236;
-      --accent: #c81e1e;
-      --accent-2: #e03131;
-      --gold: #fbbf24;
-      --hero-grad: linear-gradient(135deg, #3b0a0a 0%, #102a1e 55%, #1b1708 100%);
+      background: linear-gradient(180deg, #fff8f0 0%, #f4f6f8 260px);
+      --brand-primary: #b30000;
     }
+    body.theme-navidad::before {
+      content: ""; position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 990;
+      background: repeating-linear-gradient(90deg, #b30000 0 18px, #d4af37 18px 26px, #14532d 26px 44px, #d4af37 44px 52px);
+    }
+    body.theme-navidad .season-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #b30000, #14532d);
+      color: #fff8dc; border: 1px solid #d4af37;
+      box-shadow: 0 3px 10px rgba(179,0,0,0.18);
+    }
+    body.theme-navidad .vip-tabs { background: #f3e5d8; }
+    body.theme-navidad .vip-marquee-bar { background: linear-gradient(90deg, #7f1d1d, #14532d); border-top-color: #d4af37; }
+    body.theme-navidad .report-card { border-left-color: #b30000; }
+
     body.theme-fiss {
-      --bg: #120d10;
-      --card: #1c1419;
-      --card-2: #261a21;
-      --border: #3d2834;
-      --accent: #d91c24;
-      --accent-2: #f59e0b;
-      --gold: #fbbf24;
-      --hero-grad: linear-gradient(135deg, #420c14 0%, #2b1808 55%, #181024 100%);
+      background: linear-gradient(180deg, #fefce8 0%, #eff6ff 190px, #f4f6f8 340px);
+      --brand-primary: #1d4ed8;
     }
+    body.theme-fiss::before {
+      content: ""; position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 990;
+      background: repeating-linear-gradient(90deg, #f59e0b 0 20px, #1d4ed8 20px 40px, #cc0000 40px 60px);
+    }
+    body.theme-fiss .season-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #1d4ed8, #cc0000);
+      color: #fef08a; border: 1px solid #f59e0b;
+      box-shadow: 0 3px 10px rgba(29,78,216,0.22);
+    }
+    body.theme-fiss .vip-tabs { background: #e0e7ff; }
+    body.theme-fiss .vip-marquee-bar { background: linear-gradient(90deg, #1e3a8a, #991b1b); border-top-color: #f59e0b; }
+    body.theme-fiss .report-card { border-left-color: #f59e0b; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 92px;
-      -webkit-font-smoothing: antialiased;
-    }
+    .season-fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; display: none; }
+    body.theme-navidad .season-fx { display: block; }
+    .season-fx span { position: absolute; top: -24px; opacity: 0.55; font-size: 14px; color: #b30000; animation: seasonFall linear infinite; }
+    @keyframes seasonFall { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(108vh) rotate(360deg); } }
 
-    /* Nieve navideña sutil */
-    .snow-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; display: none;
-    }
-    body.theme-navidad .snow-layer { display: block; }
-    .flake {
-      position: absolute; top: -12px; color: rgba(255,255,255,.55); font-size: 12px;
-      animation: fall linear infinite;
-    }
-    @keyframes fall {
-      0% { transform: translateY(-10px) translateX(0); opacity: .75; }
-      100% { transform: translateY(105vh) translateX(22px); opacity: .15; }
-    }
+    .header { text-align: center; margin-bottom: 14px; padding-top: 6px; position: relative; z-index: 20; }
+    .brand-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-primary); margin-bottom: 4px; }
+    h1 { color: var(--brand-secondary); margin: 4px 0 3px 0; font-size: 22px; font-weight: 800; }
+    .subtitle { color: var(--text-muted); margin: 0 0 10px 0; font-size: 13.5px; }
 
-    .wrap { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 14px 14px 20px; }
-
-    /* Hero */
-    .hero {
-      background: var(--hero-grad);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px 16px 16px;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(0,0,0,.35);
-      margin-bottom: 12px;
-    }
-    .season-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-      padding: 4px 11px; border-radius: 999px;
-      background: rgba(251,191,36,.15); color: var(--gold); border: 1px solid rgba(251,191,36,.35);
-      margin-bottom: 8px;
-    }
-    .brand-sub { font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-    .hero h1 { font-size: 22px; font-weight: 900; margin: 4px 0 3px; line-height: 1.2; }
-    .hero .pet-sub { font-size: 12px; color: #d1d5db; font-weight: 600; }
-
-    /* Sticky Tabs */
     .vip-tabs {
-      position: sticky; top: 8px; z-index: 30;
+      max-width: 600px; margin: 0 auto 18px auto;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: rgba(18, 20, 26, .92);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 6px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      background: #e9ecef; padding: 5px; border-radius: 16px;
+      position: sticky; top: 8px; z-index: 800;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
     .vip-tab-btn {
-      border: 0; background: transparent; color: var(--muted);
-      border-radius: 13px; padding: 8px 4px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-family: inherit; font-size: 10px; font-weight: 800; transition: .18s;
+      border: none; background: transparent; color: #495057;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 9px 4px; border-radius: 12px; cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15;
     }
-    .vip-tab-btn .t-ico { font-size: 16px; line-height: 1; }
-    .vip-tab-btn.active {
-      background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(204,0,0,.35);
-    }
+    .vip-tab-btn .t-ico { font-size: 15px; }
+    .vip-tab-btn.active { background: #ffffff; color: var(--brand-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.09); }
 
-    .vip-panel { display: none; }
+    .vip-panel { display: none; max-width: 600px; margin: 0 auto; position: relative; z-index: 20; animation: fadeIn 0.18s ease; }
     .vip-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards & Controls */
-    .vip-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 12px;
+    .date-picker-wrap { text-align: center; margin-bottom: 18px; }
+    .date-picker-container {
+      background-color: var(--bg-card); display: inline-flex; align-items: center;
+      padding: 9px 18px; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
-    .vip-card h2 { font-size: 14px; font-weight: 900; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-    .vip-sub { font-size: 11px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-    .vip-empty { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 10px; font-weight: 600; }
-
-    /* Date selector */
-    .date-bar {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 10px 12px; margin-bottom: 12px;
-    }
-    .date-bar label { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-    .date-bar select {
-      flex: 1; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; font-family: inherit; font-size: 12px; font-weight: 700; outline: none;
+    .date-picker-container label { font-size: 13px; color: var(--text-muted); margin-right: 8px; font-weight: 600; }
+    .select-wrapper { position: relative; display: flex; align-items: center; }
+    .select-wrapper::after { content: '▼'; font-size: 10px; color: var(--brand-primary); position: absolute; right: 0; pointer-events: none; }
+    .date-picker-container select {
+      background: transparent; color: var(--brand-primary); border: none;
+      font-size: 14px; font-family: inherit; font-weight: 800; outline: none;
+      cursor: pointer; appearance: none; padding-right: 16px;
     }
 
-    /* Timeline */
-    .tl-item {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 13px; margin-bottom: 10px;
+    .timeline-container { display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 600px; margin: 0 auto; padding-bottom: 20px; }
+    .feed-item { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .time-badge {
+      background-color: var(--brand-secondary); color: #ffffff;
+      padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;
+      margin-bottom: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.12);
     }
-    .tl-time {
-      display: inline-block; font-size: 10px; font-weight: 800;
-      padding: 3px 8px; border-radius: 999px;
-      background: rgba(204,0,0,.18); color: #fca5a5; margin-bottom: 7px;
+    .report-card {
+      background-color: var(--bg-card); border-radius: 18px; padding: 18px 20px;
+      border-left: 5px solid var(--brand-primary); box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      width: 100%;
     }
-    .tl-report { font-size: 13px; line-height: 1.55; color: #f3f4f6; white-space: pre-line; }
-    .tl-img {
-      width: 100%; max-height: 440px; object-fit: cover; border-radius: 14px;
-      display: block; cursor: zoom-in; background: #0a0a0d;
-    }
-    .tl-vid-box {
-      position: relative; border-radius: 14px; overflow: hidden;
-      background: #000; border: 1px solid var(--border);
-    }
-    .tl-vid-box iframe { width: 100%; height: 320px; border: 0; display: block; }
-    .tl-vid-link {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
-      font-size: 11px; font-weight: 800; color: var(--gold); text-decoration: none;
+    .report-text { font-size: 15px; line-height: 1.65; color: var(--text-main); margin: 0; white-space: pre-line; word-break: break-word; }
+    .media-card { width: 100%; text-align: center; }
+    .media-card img { max-width: 100%; height: auto; border-radius: 18px; box-shadow: 0 8px 22px rgba(0,0,0,0.12); cursor: zoom-in; }
+    .video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 8px 22px rgba(0,0,0,0.12); background: #000; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .vid-ext-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--brand-primary); text-decoration: none; }
+
+    .vip-card { background: var(--bg-card); border-radius: 18px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .vip-card-title { font-size: 15px; font-weight: 800; color: var(--brand-secondary); margin: 0 0 12px 0; display: flex; align-items: center; gap: 6px; }
+    .vip-empty { font-size: 13px; color: var(--text-muted); margin: 6px 0; text-align: center; }
+
+    .account-card { border-top: 4px solid var(--brand-primary); }
+    .account-card.is-clear { border-top-color: #00b894; }
+    .account-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .account-amount { font-size: 22px; font-weight: 800; color: var(--brand-secondary); line-height: 1.15; }
+    .account-card.is-clear .account-amount { color: var(--ok-green); font-size: 18px; }
+    .account-refs { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .desc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+    .desc-item { background: #f8f9fb; border-radius: 13px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .desc-left { font-size: 13.5px; color: var(--text-main); line-height: 1.38; }
+    .desc-sub { font-size: 11.5px; color: var(--ok-green); font-weight: 600; margin-top: 2px; }
+    .desc-partial { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .desc-price { font-size: 13.5px; font-weight: 800; color: var(--brand-secondary); white-space: nowrap; text-align: right; }
+    .pay-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #e6f7f2; color: #007a5e; margin-top: 3px; }
+
+    .btn-ver-mas {
+      width: 100%; margin-top: 10px; background: #f1f3f5; color: var(--brand-secondary);
+      border: 1.5px solid #dee2e6; border-radius: 12px; padding: 9px 14px;
+      font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
 
-    /* Mis Cuentas */
-    .saldo-box {
-      background: linear-gradient(135deg, rgba(204,0,0,.18), rgba(24,26,33,.95));
-      border: 1px solid rgba(204,0,0,.35); border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    .edit-lock-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #f8f9fb; border: 1px solid #e9ecef; border-radius: 13px;
+      padding: 10px 12px; margin-bottom: 14px;
     }
-    .saldo-box.aldia {
-      background: linear-gradient(135deg, rgba(16,185,129,.18), rgba(24,26,33,.95));
-      border-color: rgba(16,185,129,.4);
-    }
-    .saldo-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-    .saldo-big { font-size: 26px; font-weight: 900; margin: 4px 0; }
-    .saldo-ref { font-size: 11px; color: #d1d5db; font-weight: 600; }
-
-    .row-item {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
-    }
-    .row-item:last-child { border-bottom: 0; }
-    .row-main { font-size: 12px; font-weight: 700; line-height: 1.35; }
-    .row-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .row-amt { font-size: 12px; font-weight: 900; white-space: nowrap; }
-    .btn-more {
-      width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    .edit-lock-txt { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .btn-edit-toggle {
+      background: var(--brand-secondary); color: #fff; border: none; border-radius: 10px;
+      padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; font-family: inherit;
     }
 
-    /* Formularios Mis Datos & Buzón */
-    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .field label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; font-family: inherit; font-size: 13px; font-weight: 600; outline: none;
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; border: 1.5px solid #dfe6e9; border-radius: 11px;
+      padding: 10px 11px; font-size: 14px; font-family: inherit;
+      color: var(--text-main); background: #fff; outline: none;
     }
-    .field input:disabled, .field select:disabled, .field textarea:disabled {
-      opacity: .68; cursor: not-allowed;
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--brand-primary); }
+    .form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+      background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; cursor: not-allowed;
     }
-    .inline-2 { display: grid; grid-template-columns: 106px 1fr; gap: 8px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .form-group textarea { min-height: 84px; resize: vertical; }
+    .phone-row { display: flex; gap: 6px; }
+    .phone-row select { width: 92px; flex-shrink: 0; padding: 10px 6px; font-size: 13px; }
+    .phone-row input { flex: 1; min-width: 0; }
+    .dog-form-box { border: 1px solid #eef0f3; background: #fafbfc; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .dog-form-head { font-size: 14px; font-weight: 800; color: var(--brand-secondary); margin-bottom: 10px; }
+
     .btn-primary {
-      flex: 1; border: 0; border-radius: 13px; padding: 11px 14px;
-      background: var(--accent); color: #fff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      width: 100%; background: var(--brand-primary); color: #fff; border: none;
+      border-radius: 13px; padding: 12px 16px; font-size: 14px; font-weight: 800;
+      cursor: pointer; font-family: inherit; box-shadow: 0 4px 12px rgba(204,0,0,0.2);
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
-      border: 1px solid var(--border); border-radius: 13px; padding: 11px 14px;
-      background: var(--card-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      flex: 1; background: #e9ecef; color: var(--text-main); border: none;
+      border-radius: 13px; padding: 12px 14px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
-    .btn-primary:disabled, .btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
-    .pet-edit-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 15px; padding: 11px; margin-top: 8px;
+    .form-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-map-sm {
+      background: #fff; color: var(--brand-secondary); border: 1px solid #ced4da;
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
     }
-    .pet-edit-title { font-size: 12px; font-weight: 900; margin-bottom: 8px; }
+    .btn-map-sm:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip-btn {
-      border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
-      border-radius: 999px; padding: 7px 13px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+    .buzon-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .buzon-type-btn {
+      border: 1.5px solid #dfe6e9; background: #f8f9fb; color: var(--text-main);
+      border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
     }
-    .chip-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .buzon-type-btn.active { border-color: var(--brand-primary); background: #fff5f5; color: var(--brand-primary); }
 
-    .toast-inline {
-      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      font-size: 12px; font-weight: 700;
-    }
-    .toast-inline.show { display: block; }
-    .toast-inline.ok { background: rgba(16,185,129,.18); border: 1px solid rgba(16,185,129,.45); color: #6ee7b7; }
-    .toast-inline.err { background: rgba(239,68,68,.18); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; }
+    .vip-toast { margin-top: 10px; padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 700; display: none; text-align: center; }
+    .vip-toast.ok { display: block; background: #e6f7f2; color: #007a5e; }
+    .vip-toast.err { display: block; background: #ffeaea; color: #b30000; }
 
-    /* Sticky Bottom Ticker Marquee */
-    .vip-ticker {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(16, 18, 24, .96); backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      height: 44px; display: flex; align-items: center; overflow: hidden; cursor: pointer;
+    /* Marquee inferior fijo */
+    .vip-marquee-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+      background: #1a1a1a; color: #ffffff; height: 40px;
+      display: none; align-items: center; overflow: hidden;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.18); cursor: pointer;
+      border-top: 2px solid #cc0000;
     }
-    .vip-ticker-track {
-      display: inline-flex; white-space: nowrap; gap: 38px;
-      font-size: 12px; font-weight: 800; color: #f9fafb;
-      padding-left: 100%;
-      animation: vipMarquee 22s linear infinite;
+    .vip-marquee-bar.is-clear { background: #0f3d33; border-top-color: #00b894; }
+    .vip-marquee-track {
+      display: inline-flex; align-items: center; white-space: nowrap;
+      will-change: transform; animation: twdMarquee 22s linear infinite;
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.2px;
     }
-    .vip-ticker:hover .vip-ticker-track, .vip-ticker:active .vip-ticker-track { animation-play-state: paused; }
-    @keyframes vipMarquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
+    .vip-marquee-bar:hover .vip-marquee-track, .vip-marquee-bar:active .vip-marquee-track { animation-play-state: paused; }
+    .vip-marquee-item { padding-right: 48px; }
+    @keyframes twdMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-    /* Floating WhatsApp Bubble */
+    /* Botón flotante WhatsApp */
     .wa-float {
-      position: fixed; right: 14px; bottom: 56px; z-index: 45;
-      width: 52px; height: 52px; border-radius: 50%;
-      background: #25D366; color: #fff;
+      position: fixed; right: 16px; bottom: 52px; z-index: 950;
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--wa-green); color: #ffffff;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 22px rgba(37, 211, 102, .45);
-      text-decoration: none; font-size: 25px; transition: transform .18s;
+      box-shadow: 0 6px 18px rgba(37,211,102,0.45);
+      text-decoration: none; transition: transform 0.15s ease;
     }
-    .wa-float:hover { transform: scale(1.06); }
+    .wa-float:active { transform: scale(0.92); }
+    .wa-float svg { width: 30px; height: 30px; fill: #ffffff; }
 
-    /* Lightbox & Map Modal */
+    /* Modales (Lightbox y Mapa) */
     .modal-bg {
-      display: none; position: fixed; inset: 0; z-index: 80;
-      background: rgba(0,0,0,.85); backdrop-filter: blur(4px);
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.82); backdrop-filter: blur(3px);
       align-items: center; justify-content: center; padding: 14px;
     }
     .modal-bg.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 560px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
-    }
-    .modal-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 900;
-    }
-    .modal-close {
-      border: 0; width: 30px; height: 30px; border-radius: 50%;
-      background: var(--card-2); color: #fff; font-weight: 900; cursor: pointer;
-    }
+    .modal-card { width: 100%; max-width: 540px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.3); }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #e9ecef; font-size: 14px; font-weight: 800; color: var(--brand-secondary); }
+    .modal-close { border: 0; width: 30px; height: 30px; border-radius: 50%; background: #f1f3f5; color: #1a1a1a; font-weight: 900; cursor: pointer; }
     #vipMapEl { width: 100%; height: 320px; }
-    #lightboxImg { max-width: 100%; max-height: 82vh; border-radius: 14px; display: block; margin: auto; }
+    #lightboxImg { max-width: 94vw; max-height: 84vh; border-radius: 14px; display: block; }
 
-    .loader-box { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .loader-box { text-align: center; padding: 48px 16px; color: var(--text-muted); font-size: 14px; font-weight: 700; max-width: 600px; margin: 0 auto; }
+
+    /* Botón modo claro / nocturno */
+    .theme-toggle-btn {
+      position: fixed; top: 12px; right: 12px; z-index: 960;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid #dee2e6; background: rgba(255,255,255,0.92);
+      color: #1a1a1a; font-size: 17px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      backdrop-filter: blur(6px); transition: transform 0.15s ease;
+    }
+    .theme-toggle-btn:active { transform: scale(0.92); }
+
+    /* Modo Nocturno opcional (body.dark-mode) */
+    body.dark-mode {
+      --bg-main: #111318;
+      --bg-card: #1a1d24;
+      --brand-secondary: #f3f4f6;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      background-color: #111318;
+      color: #e5e7eb;
+    }
+    body.dark-mode.theme-navidad {
+      background: linear-gradient(180deg, #1f1212 0%, #111318 260px);
+    }
+    body.dark-mode.theme-fiss {
+      background: linear-gradient(180deg, #191726 0%, #111318 260px);
+    }
+    body.dark-mode .theme-toggle-btn {
+      background: rgba(26,29,36,0.92); border-color: #2f3542; color: #fbbf24;
+    }
+    body.dark-mode .vip-tabs { background: #1f232c; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+    body.dark-mode .vip-tab-btn { color: #9ca3af; }
+    body.dark-mode .vip-tab-btn.active { background: #2b303c; color: #ff6b6b; }
+    body.dark-mode .date-picker-container,
+    body.dark-mode .report-card,
+    body.dark-mode .vip-card,
+    body.dark-mode .modal-card { background: #1a1d24; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+    body.dark-mode .time-badge { background: #2b303c; color: #f9fafb; }
+    body.dark-mode .desc-item,
+    body.dark-mode .edit-lock-bar,
+    body.dark-mode .dog-form-box,
+    body.dark-mode .buzon-type-btn { background: #222630; border-color: #2f3542; color: #e5e7eb; }
+    body.dark-mode .buzon-type-btn.active { background: #36191b; border-color: var(--brand-primary); color: #fca5a5; }
+    body.dark-mode .btn-ver-mas,
+    body.dark-mode .btn-secondary,
+    body.dark-mode .btn-map-sm,
+    body.dark-mode .modal-close { background: #262b36; border-color: #363d4d; color: #f3f4f6; }
+    body.dark-mode .btn-edit-toggle { background: var(--brand-primary); color: #fff; }
+    body.dark-mode .form-group input,
+    body.dark-mode .form-group select,
+    body.dark-mode .form-group textarea { background: #13161c; border-color: #2f3542; color: #f3f4f6; }
+    body.dark-mode .form-group input:disabled,
+    body.dark-mode .form-group select:disabled,
+    body.dark-mode .form-group textarea:disabled { background: #1c2029; color: #9ca3af; border-color: #292e3a; }
+    body.dark-mode .modal-hdr { border-bottom-color: #2f3542; color: #f3f4f6; }
+    body.dark-mode .pay-badge { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    body.dark-mode .vip-toast.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    body.dark-mode .vip-toast.err { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    @media (max-width: 440px) { .form-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="season-fx" id="seasonFx" aria-hidden="true"></div>
+  <button id="btnDarkMode" type="button" class="theme-toggle-btn" title="Cambiar modo claro/nocturno" aria-label="Cambiar modo claro o nocturno">🌙</button>
 
-  <div class="wrap">
-    <header class="hero">
-      <div id="seasonPill" class="season-pill">🐾 Diario VIP</div>
-      <div class="brand-sub">The Walking Dog · La Casa de los Perros</div>
-      <h1 id="heroTitle">Cargando Diario VIP...</h1>
-      <div id="heroSub" class="pet-sub">Conectando con la sede</div>
-    </header>
+  <header class="header">
+    <div id="seasonBadge" class="season-badge"></div>
+    <div class="brand-tag">The Walking Dog · La Casa de los Perros</div>
+    <h1 id="heroTitle">Diario VIP</h1>
+    <p id="heroSub" class="subtitle">Cargando información de tu peludo...</p>
+  </header>
 
-    <nav class="vip-tabs" aria-label="Navegación Diario VIP">
-      <button type="button" class="vip-tab-btn active" data-tab="diario"><span class="t-ico">🐾</span>Diario</button>
-      <button type="button" class="vip-tab-btn" data-tab="cuentas"><span class="t-ico">💳</span>Mis Cuentas</button>
-      <button type="button" class="vip-tab-btn" data-tab="datos"><span class="t-ico">👤</span>Mis Datos</button>
-      <button type="button" class="vip-tab-btn" data-tab="buzon"><span class="t-ico">📬</span>Buzón</button>
-    </nav>
+  <nav class="vip-tabs" aria-label="Navegación Diario VIP">
+    <button type="button" class="vip-tab-btn active" data-tab="diario"><span class="t-ico">🐾</span>Diario</button>
+    <button type="button" class="vip-tab-btn" data-tab="cuentas"><span class="t-ico">💳</span>Mis Cuentas</button>
+    <button type="button" class="vip-tab-btn" data-tab="datos"><span class="t-ico">👤</span>Mis Datos</button>
+    <button type="button" class="vip-tab-btn" data-tab="buzon"><span class="t-ico">📬</span>Buzón</button>
+  </nav>
 
-    <div id="globalLoader" class="loader-box">⏳ Cargando el diario de tu peludo...</div>
+  <div id="globalLoader" class="loader-box">⏳ Cargando el diario de tu mascota...</div>
 
-    <!-- TAB 1: DIARIO -->
-    <section id="panel-diario" class="vip-panel active" style="display:none">
-      <div class="date-bar">
+  <section id="panel-diario" class="vip-panel">
+    <div class="date-picker-wrap">
+      <div class="date-picker-container">
         <label for="dateSelect">📅 Día:</label>
-        <select id="dateSelect"></select>
+        <div class="select-wrapper">
+          <select id="dateSelect"></select>
+        </div>
       </div>
-      <div id="timelineContainer"></div>
-    </section>
+    </div>
+    <div id="timelineContainer" class="timeline-container"></div>
+  </section>
 
-    <!-- TAB 2: MIS CUENTAS -->
-    <section id="panel-cuentas" class="vip-panel"></section>
+  <section id="panel-cuentas" class="vip-panel"></section>
+  <section id="panel-datos" class="vip-panel"></section>
+  <section id="panel-buzon" class="vip-panel"></section>
 
-    <!-- TAB 3: MIS DATOS -->
-    <section id="panel-datos" class="vip-panel"></section>
-
-    <!-- TAB 4: BUZÓN -->
-    <section id="panel-buzon" class="vip-panel"></section>
+  <div id="vipMarquee" class="vip-marquee-bar" role="button" aria-label="Ver Mis Cuentas">
+    <div id="vipMarqueeTrack" class="vip-marquee-track"></div>
   </div>
 
-  <!-- Ticker inferior de saldo -->
-  <div id="vipTicker" class="vip-ticker" style="display:none" title="Toca para ver Mis Cuentas">
-    <div id="vipTickerTrack" class="vip-ticker-track"></div>
-  </div>
+  <a id="waFloatBtn" class="wa-float" href="https://wa.me/584247189043" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+  </a>
 
-  <!-- Burbuja WhatsApp -->
-  <a id="waFloatBtn" class="wa-float" href="https://wa.me/584247189043" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">💬</a>
-
-  <!-- Lightbox fotos -->
   <div id="lightboxModal" class="modal-bg">
-    <div style="position:relative; max-width:95vw;">
+    <div style="position:relative;">
       <button id="btnCloseLightbox" type="button" class="modal-close" style="position:absolute;top:-12px;right:-12px;">✕</button>
       <img id="lightboxImg" src="" alt="Foto ampliada" />
     </div>
   </div>
 
-  <!-- Modal Mapa GPS -->
   <div id="mapModal" class="modal-bg">
     <div class="modal-card">
       <div class="modal-hdr">
@@ -354,16 +383,16 @@
       </div>
       <div id="vipMapEl"></div>
       <div style="padding:12px 14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-        <span id="mapCoordsLabel" style="font-size:11px; color:var(--muted); font-weight:700;">Toca el mapa para ubicar el pin</span>
+        <span id="mapCoordsLabel" style="font-size:12px; color:var(--text-muted); font-weight:700;">Toca el mapa para ubicar el pin</span>
         <div style="display:flex; gap:8px;">
-          <button id="btnUseMyLoc" type="button" class="btn-secondary" style="padding:8px 11px; font-size:11px;">🎯 Mi GPS</button>
-          <button id="btnConfirmMap" type="button" class="btn-primary" style="padding:8px 14px; font-size:11px;">Confirmar</button>
+          <button id="btnUseMyLoc" type="button" class="btn-map-sm">🎯 Mi GPS</button>
+          <button id="btnConfirmMap" type="button" class="btn-primary" style="width:auto; padding:8px 16px; font-size:12.5px;">Confirmar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
   (() => {
     const API_URL = "https://script.google.com/macros/s/AKfycbwT_KthBXhF_gOeSLJAffc8Jq_LyLOkfAwc2TXRFEED2IT6-2ylG5xSodWzOdt0CEsG_w/exec";
@@ -387,42 +416,48 @@
     const fmtUsd = (n) => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtCop = (n) => "$" + Math.round(Number(n || 0)).toLocaleString("es-CO") + " COP";
 
-    // 1. Tema estacional automático (Navidad hasta 2027-01-06 -> FISS 2027-01-07 a 2027-01-31 -> Normal desde 2027-02-01)
+    function applyDarkMode(isDark) {
+      document.body.classList.toggle("dark-mode", !!isDark);
+      const b = $("btnDarkMode");
+      if (b) b.textContent = isDark ? "☀️" : "🌙";
+      try { localStorage.setItem("twd_diario_dark", isDark ? "1" : "0"); } catch (e) {}
+    }
+    try { applyDarkMode(localStorage.getItem("twd_diario_dark") === "1"); } catch (e) {}
+    if ($("btnDarkMode")) {
+      $("btnDarkMode").addEventListener("click", () => {
+        applyDarkMode(!document.body.classList.contains("dark-mode"));
+      });
+    }
+
     function applySeasonalTheme(todayYmd) {
       const ymd = todayYmd || new Date().toISOString().slice(0, 10);
-      const pill = $("seasonPill");
+      const badge = $("seasonBadge");
       document.body.classList.remove("theme-navidad", "theme-fiss");
       if (ymd <= "2027-01-06") {
         document.body.classList.add("theme-navidad");
-        if (pill) pill.textContent = "🎄 Edición Especial de Navidad";
-        const snow = $("snowLayer");
-        if (snow && !snow.children.length) {
-          for (let i = 0; i < 18; i++) {
+        if (badge) badge.textContent = "🎄 ¡Felices Fiestas y Próspero 2027!";
+        const fx = $("seasonFx");
+        if (fx && !fx.children.length) {
+          for (let i = 0; i < 14; i++) {
             const sp = document.createElement("span");
-            sp.className = "flake";
-            sp.textContent = "❄";
+            sp.textContent = i % 3 === 0 ? "✨" : "❄";
             sp.style.left = (Math.random() * 100) + "%";
-            sp.style.animationDuration = (7 + Math.random() * 7) + "s";
+            sp.style.animationDuration = (8 + Math.random() * 7) + "s";
             sp.style.animationDelay = (-Math.random() * 10) + "s";
-            sp.style.fontSize = (9 + Math.random() * 7) + "px";
-            snow.appendChild(sp);
+            fx.appendChild(sp);
           }
         }
       } else if (ymd >= "2027-01-07" && ymd <= "2027-01-31") {
         document.body.classList.add("theme-fiss");
-        if (pill) pill.textContent = "🎡 Edición Especial FISS · San Cristóbal";
+        if (badge) badge.textContent = "🎡 ¡Viva la Feria Internacional de San Sebastián!";
       } else {
-        if (pill) pill.textContent = "🐾 Diario VIP";
+        if (badge) badge.textContent = "";
       }
     }
 
     function switchTab(tab) {
       document.querySelectorAll(".vip-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".vip-panel").forEach((p) => {
-        const act = p.id === "panel-" + tab;
-        p.classList.toggle("active", act);
-        p.style.display = act ? "block" : "none";
-      });
+      document.querySelectorAll(".vip-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -441,20 +476,32 @@
       return u.toString();
     }
 
-    function renderTicker() {
+    function renderMarquee() {
       const ec = VIP && VIP.estadoCuenta;
-      const ticker = $("vipTicker");
-      const track = $("vipTickerTrack");
-      if (!ec || !ticker || !track) return;
-      const saldoTxt = ec.modoUSD
-        ? (ec.saldoUSD > 0.01 ? `💳 Saldo pendiente: ${fmtUsd(ec.saldoUSD)} USD${ec.refVES ? ` (Ref. Bs. ${Math.round(ec.refVES).toLocaleString("es-VE")})` : ""}` : "✅ ¡Tu cuenta está al día! Gracias por tu confianza 🐾")
-        : (ec.saldoCOP > 50 ? `💳 Saldo pendiente: ${fmtCop(ec.saldoCOP)}${ec.refVES ? ` (Ref. Bs. ${Math.round(ec.refVES).toLocaleString("es-VE")})` : ""}` : "✅ ¡Tu cuenta está al día! Gracias por tu confianza 🐾");
-      const msg = `${saldoTxt}   ·   Toca aquí para ver el detalle en Mis Cuentas   ·   ${saldoTxt}`;
-      track.textContent = msg;
-      ticker.style.display = "flex";
+      const bar = $("vipMarquee");
+      const track = $("vipMarqueeTrack");
+      if (!ec || !bar || !track) return;
+      const tieneDeuda = ec.modoUSD ? (ec.saldoUSD >= 0.5) : (ec.saldoCOP > 1000);
+      const tieneFavor = ec.modoUSD ? (ec.saldoUSD <= -0.5) : (ec.saldoCOP < -1000);
+      let msg = "";
+      if (tieneDeuda) {
+        if (ec.modoUSD) {
+          msg = `💳 Saldo pendiente: ${fmtUsd(ec.saldoUSD)} USD (Ref. ${fmtCop(ec.saldoCOP)}${ec.refVES > 0 ? " · " + Math.round(ec.refVES).toLocaleString("es-VE") + " Bs" : ""}) · Toca aquí para ver Mis Cuentas`;
+        } else {
+          msg = `💳 Saldo pendiente: ${fmtCop(ec.saldoCOP)} (Ref. ${fmtUsd(Math.max(0, ec.saldoUSD))} USD${ec.refVES > 0 ? " · " + Math.round(ec.refVES).toLocaleString("es-VE") + " Bs" : ""}) · Toca aquí para ver Mis Cuentas`;
+        }
+      } else if (tieneFavor) {
+        const favTxt = ec.modoUSD ? `${fmtUsd(Math.abs(ec.saldoUSD))} USD` : fmtCop(Math.abs(ec.saldoCOP));
+        msg = `✅ ¡Tu cuenta está al día! Saldo a favor: ${favTxt} · Gracias por confiar en The Walking Dog`;
+      } else {
+        msg = `✅ ¡Tu cuenta está al día! · Gracias por confiar en The Walking Dog · Toca para ver Mis Cuentas`;
+      }
+      bar.classList.toggle("is-clear", !tieneDeuda);
+      track.innerHTML = `<span class="vip-marquee-item">${esc(msg)}</span><span class="vip-marquee-item">${esc(msg)}</span>`;
+      bar.style.display = "flex";
     }
 
-    $("vipTicker").addEventListener("click", () => switchTab("cuentas"));
+    $("vipMarquee").addEventListener("click", () => switchTab("cuentas"));
 
     function renderTimeline(dateStr) {
       const cont = $("timelineContainer");
@@ -462,7 +509,7 @@
       const items = (VIP.timelineByDate && VIP.timelineByDate[dateStr]) || (dateStr === VIP.targetDate ? VIP.timeline : null);
       if (!items) {
         cont.innerHTML = `<div class="loader-box">⏳ Cargando recuerdos del ${esc(dateStr)}...</div>`;
-        fetch(buildApiUrl(dateStr), { cache: "no-store" })
+        fetch(buildApiUrl(dateStr))
           .then((r) => r.json())
           .then((j) => {
             if (j && j.ok) {
@@ -471,7 +518,7 @@
               renderTimeline(dateStr);
             }
           })
-          .catch(() => { cont.innerHTML = `<div class="vip-empty">No se pudo cargar esa fecha.</div>`; });
+          .catch(() => { cont.innerHTML = `<div class="vip-card"><div class="vip-empty">No se pudo cargar esa fecha.</div></div>`; });
         return;
       }
       if (!items.length) {
@@ -480,24 +527,26 @@
       }
       cont.innerHTML = items.map((it) => {
         if (it.type === "report") {
-          return `<article class="tl-item">
-            <span class="tl-time">📝 ${esc(it.timeStr)}</span>
-            <div class="tl-report">${esc(it.text)}</div>
-          </article>`;
+          return `<div class="feed-item">
+            <div class="time-badge">📝 ${esc(it.timeStr)}</div>
+            <div class="report-card"><p class="report-text">${esc(it.text)}</p></div>
+          </div>`;
         }
         if (it.type === "image") {
-          return `<article class="tl-item">
-            <span class="tl-time">📸 ${esc(it.timeStr)}</span>
-            <img class="tl-img" src="${esc(it.url)}" data-zoom="${esc(it.zoomUrl || it.url)}" onerror="this.onerror=null;this.src='${esc(it.fallbackUrl || "")}';" loading="lazy" alt="Foto de tu mascota" />
-          </article>`;
+          return `<div class="feed-item">
+            <div class="time-badge">📸 ${esc(it.timeStr)}</div>
+            <div class="media-card">
+              <img class="tl-img" src="${esc(it.url)}" data-zoom="${esc(it.zoomUrl || it.url)}" onerror="this.onerror=null;this.src='${esc(it.fallbackUrl || "")}';" loading="lazy" alt="Foto de tu mascota" />
+            </div>
+          </div>`;
         }
-        return `<article class="tl-item">
-          <span class="tl-time">🎬 ${esc(it.timeStr)}</span>
-          <div class="tl-vid-box">
+        return `<div class="feed-item">
+          <div class="time-badge">🎬 ${esc(it.timeStr)}</div>
+          <div class="video-container">
             <iframe src="${esc(it.previewUrl)}" allow="autoplay; fullscreen" loading="lazy"></iframe>
           </div>
-          <a class="tl-vid-link" href="${esc(it.previewUrl)}" target="_blank" rel="noopener">Abrir video en pantalla completa ↗</a>
-        </article>`;
+          <a class="vid-ext-link" href="${esc(it.previewUrl)}" target="_blank" rel="noopener">Abrir video en pantalla completa ↗</a>
+        </div>`;
       }).join("");
     }
 
@@ -519,48 +568,48 @@
         return;
       }
       const pend = Array.isArray(ec.pendientes) ? ec.pendientes : [];
-      const alDia = ec.modoUSD ? ec.saldoUSD <= 0.01 : ec.saldoCOP <= 50;
+      const tieneDeuda = ec.modoUSD ? (ec.saldoUSD >= 0.5) : (ec.saldoCOP > 1000);
       const saldoMain = ec.modoUSD ? `${fmtUsd(ec.saldoUSD)} USD` : fmtCop(ec.saldoCOP);
-      const refTxt = ec.refVES ? `Referencia en Bolívares: Bs. ${Math.round(ec.refVES).toLocaleString("es-VE")}` : "";
+      const refTxt = ec.refVES > 0 ? `Referencia en Bolívares: Bs. ${Math.round(ec.refVES).toLocaleString("es-VE")}` : "";
 
       const pendSlice = pend.slice(0, pendShown);
       const pagosSlice = pagos.slice(0, pagosShown);
 
       panel.innerHTML = `
-        <div class="saldo-box ${alDia ? "aldia" : ""}">
-          <div class="saldo-lbl">${alDia ? "Estado de cuenta" : "Saldo pendiente actual"}</div>
-          <div class="saldo-big">${alDia ? "✅ Al día" : saldoMain}</div>
-          ${!alDia && refTxt ? `<div class="saldo-ref">${esc(refTxt)}</div>` : ""}
+        <div class="vip-card account-card ${tieneDeuda ? "" : "is-clear"}">
+          <div class="account-label">${tieneDeuda ? "Saldo pendiente actual" : "Estado de cuenta"}</div>
+          <div class="account-amount">${tieneDeuda ? saldoMain : "✅ ¡Tu cuenta está al día!"}</div>
+          ${tieneDeuda && refTxt ? `<div class="account-refs">${esc(refTxt)}</div>` : ""}
         </div>
 
         <div class="vip-card">
-          <h2>🧾 Servicios pendientes (${pend.length})</h2>
-          ${pendSlice.length ? pendSlice.map((p) => {
+          <div class="vip-card-title">🧾 Servicios pendientes (${pend.length})</div>
+          ${pendSlice.length ? `<ul class="desc-list">` + pendSlice.map((p) => {
             const amt = ec.modoUSD ? fmtUsd(p.faltaEv) : fmtCop(p.faltaEv);
-            return `<div class="row-item">
-              <div>
-                <div class="row-main">${esc(p.icono || "🐾")} ${esc(p.descripcion)}</div>
-                ${p.descPct ? `<div class="row-sub">Incluye ${p.descPct}% de descuento</div>` : ""}
+            return `<li class="desc-item">
+              <div class="desc-left">
+                <div>${esc(p.icono || "🐾")} ${esc(p.descripcion)}</div>
+                ${p.descPct ? `<div class="desc-sub">Incluye ${p.descPct}% de descuento</div>` : ""}
+                ${p.pagadoEv > 0 ? `<div class="desc-partial">Abonado: ${ec.modoUSD ? fmtUsd(p.pagadoEv) : fmtCop(p.pagadoEv)}</div>` : ""}
               </div>
-              <div class="row-amt">${esc(amt)}</div>
-            </div>`;
-          }).join("") : `<div class="vip-empty">No tienes servicios pendientes por pagar.</div>`}
-          ${pend.length > pendShown ? `<button type="button" id="btnMorePend" class="btn-more">Ver más servicios (${pend.length - pendShown} restantes)</button>` : ""}
+              <div class="desc-price">${esc(amt)}</div>
+            </li>`;
+          }).join("") + `</ul>` : `<div class="vip-empty">No tienes servicios pendientes por pagar.</div>`}
+          ${pend.length > pendShown ? `<button type="button" id="btnMorePend" class="btn-ver-mas">Ver más servicios (${pend.length - pendShown} restantes)</button>` : ""}
         </div>
 
         <div class="vip-card">
-          <h2>✅ Historial de pagos (${pagos.length})</h2>
-          ${pagosSlice.length ? pagosSlice.map((pg) => {
-            const montoTxt = pg.moneda === "COP" ? fmtCop(pg.monto) : (pg.moneda === "VES" ? `Bs. ${Number(pg.monto || 0).toLocaleString("es-VE")}` : `${fmtUsd(pg.monto)} USD`);
-            return `<div class="row-item">
-              <div>
-                <div class="row-main">${esc(pg.concepto || pg.metodo || "Pago recibido")}</div>
-                <div class="row-sub">${esc(pg.fecha || "")}${pg.metodo ? " · " + esc(pg.metodo) : ""}</div>
+          <div class="vip-card-title">✅ Historial de pagos (${pagos.length})</div>
+          ${pagosSlice.length ? `<ul class="desc-list">` + pagosSlice.map((pg) => `
+            <li class="desc-item">
+              <div class="desc-left">
+                <div><strong>${esc(pg.fecha || "")}</strong>${pg.notas ? " · " + esc(pg.notas) : ""}</div>
+                ${pg.detalle ? `<div class="desc-partial">${esc(pg.detalle)}</div>` : ""}
+                <span class="pay-badge">${esc(pg.estado || "Confirmado")}</span>
               </div>
-              <div class="row-amt" style="color:#6ee7b7">${esc(montoTxt)}</div>
-            </div>`;
-          }).join("") : `<div class="vip-empty">Aún no hay pagos registrados en el historial reciente.</div>`}
-          ${pagos.length > pagosShown ? `<button type="button" id="btnMorePagos" class="btn-more">Ver más pagos (${pagos.length - pagosShown} restantes)</button>` : ""}
+              <div class="desc-price">${fmtUsd(pg.montoUSD)}</div>
+            </li>`).join("") + `</ul>` : `<div class="vip-empty">Aún no hay pagos registrados en el historial reciente.</div>`}
+          ${pagos.length > pagosShown ? `<button type="button" id="btnMorePagos" class="btn-ver-mas">Ver más pagos (${pagos.length - pagosShown} restantes)</button>` : ""}
         </div>
       `;
 
@@ -590,56 +639,54 @@
       }
       const c = pv.cliente;
       const tel = splitPhone(c.telefono);
-      const emTel = splitPhone(c.emergenciaTel);
+      const emTel = splitPhone(c.emergTel);
       const ced = splitCedula(c.cedula);
       const dis = editUnlocked ? "" : "disabled";
       const pets = Array.isArray(pv.mascotas) ? pv.mascotas : [];
 
       panel.innerHTML = `
         <form id="formMisDatos" class="vip-card" novalidate>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <div>
-              <h2>👤 Mis Datos y Mascotas</h2>
-              <div class="vip-sub" style="margin:0;">${editUnlocked ? "Edición habilitada. Verifica tus datos antes de guardar." : "Tus datos están protegidos contra cambios accidentales."}</div>
-            </div>
-            ${!editUnlocked ? `<button type="button" id="btnUnlockDatos" class="btn-secondary" style="padding:8px 12px;font-size:11px;">✏️ Modificar</button>` : ""}
+          <div class="vip-card-title">👤 Mis Datos y Mascotas</div>
+          <div class="edit-lock-bar">
+            <span class="edit-lock-txt">${editUnlocked ? "🔓 Edición habilitada. Revisa antes de guardar." : "🔒 Protegido para evitar cambios por error."}</span>
+            ${!editUnlocked ? `<button type="button" id="btnUnlockDatos" class="btn-edit-toggle">✏️ Modificar</button>` : ""}
           </div>
 
-          <div class="form-grid" style="margin-top:12px;">
-            <div class="field"><label>Nombre *</label><input id="inpNombre" value="${esc(c.nombre)}" ${dis} required /></div>
-            <div class="field"><label>Apellido *</label><input id="inpApellido" value="${esc(c.apellido)}" ${dis} required /></div>
-            <div class="field">
+          <div class="form-grid">
+            <div class="form-group"><label>Nombre *</label><input id="inpNombre" value="${esc(c.nombre)}" ${dis} required /></div>
+            <div class="form-group"><label>Apellido *</label><input id="inpApellido" value="${esc(c.apellido)}" ${dis} required /></div>
+            <div class="form-group full">
               <label>Cédula / RIF *</label>
-              <div class="inline-2">
+              <div class="phone-row">
                 <select id="inpCedPref" ${dis}>
                   ${["V","E","J","P"].map((p) => `<option value="${p}" ${ced.pref === p ? "selected" : ""}>${p}-</option>`).join("")}
                 </select>
                 <input id="inpCedNum" inputmode="numeric" value="${esc(ced.num)}" placeholder="19975967" ${dis} />
               </div>
             </div>
-            <div class="field">
+            <div class="form-group full">
               <label>Teléfono principal *</label>
-              <div class="inline-2">
+              <div class="phone-row">
                 <select id="inpTelCode" ${dis}>
                   ${["+58","+57","+1"].map((p) => `<option value="${p}" ${tel.code === p ? "selected" : ""}>${p}</option>`).join("")}
                 </select>
                 <input id="inpTelNum" inputmode="numeric" value="${esc(tel.num)}" placeholder="4241234567" ${dis} />
               </div>
             </div>
-            <div class="field"><label>Correo electrónico</label><input id="inpEmail" type="email" value="${esc(c.email)}" placeholder="correo@ejemplo.com" ${dis} /></div>
-            <div class="field"><label>Instagram</label><input id="inpIg" value="${esc(c.instagram)}" placeholder="@usuario" ${dis} /></div>
-            <div class="field"><label>Dirección escrita</label><textarea id="inpDir" rows="2" ${dis}>${esc(c.direccion)}</textarea></div>
-            <div class="field">
+            <div class="form-group"><label>Correo electrónico</label><input id="inpEmail" type="email" value="${esc(c.email)}" placeholder="correo@ejemplo.com" ${dis} /></div>
+            <div class="form-group"><label>Instagram</label><input id="inpIg" value="${esc(c.instagram)}" placeholder="@usuario" ${dis} /></div>
+            <div class="form-group full"><label>Dirección escrita</label><textarea id="inpDir" ${dis}>${esc(c.direccion)}</textarea></div>
+            <div class="form-group full">
               <label>Ubicación GPS exacta</label>
-              <div style="display:flex;gap:8px;">
+              <div style="display:flex; gap:8px;">
                 <input id="inpGps" value="${esc(c.ubicacionGps)}" placeholder="7.7669, -72.2250" readonly ${dis} />
-                <button type="button" id="btnOpenMap" class="btn-secondary" ${dis} style="white-space:nowrap;">📍 Mapa</button>
+                <button type="button" id="btnOpenMap" class="btn-map-sm" ${dis}>📍 Marcar mapa</button>
               </div>
             </div>
-            <div class="field"><label>Contacto de emergencia (Nombre)</label><input id="inpEmNom" value="${esc(c.emergenciaNombre)}" ${dis} /></div>
-            <div class="field">
+            <div class="form-group full"><label>Contacto de emergencia (Nombre)</label><input id="inpEmNom" value="${esc(c.emergNombre)}" ${dis} /></div>
+            <div class="form-group full">
               <label>Teléfono de emergencia</label>
-              <div class="inline-2">
+              <div class="phone-row">
                 <select id="inpEmCode" ${dis}>
                   ${["+58","+57","+1"].map((p) => `<option value="${p}" ${emTel.code === p ? "selected" : ""}>${p}</option>`).join("")}
                 </select>
@@ -648,21 +695,21 @@
             </div>
           </div>
 
-          ${pets.length ? `<div style="margin-top:14px;"><h2 style="font-size:13px;">🐾 Tus mascotas</h2>` + pets.map((m, idx) => `
-            <div class="pet-edit-card" data-pet-id="${esc(m.id)}">
-              <div class="pet-edit-title">${esc(m.nombre)}</div>
+          ${pets.length ? `<div style="margin-top:8px;"><div class="vip-card-title" style="font-size:14px;">🐾 Tus mascotas</div>` + pets.map((m) => `
+            <div class="dog-form-box" data-pet-id="${esc(m.petId)}">
+              <div class="dog-form-head">${esc(m.nombre)}${m.raza ? " · " + esc(m.raza) : ""}</div>
               <div class="form-grid">
-                <div class="field"><label>Fecha de nacimiento</label><input class="pet-dob" type="date" value="${esc(m.fechaNacYmd || "")}" max="${esc(VIP.todayStr || "")}" ${dis} /></div>
-                <div class="field"><label>Alergias / Notas médicas</label><input class="pet-obs" value="${esc(m.observaciones || "")}" ${dis} /></div>
+                <div class="form-group"><label>Fecha de nacimiento</label><input class="pet-dob" type="date" value="${esc(m.fechaNacimiento || "")}" max="${esc(VIP.todayStr || "")}" ${dis} /></div>
+                <div class="form-group full"><label>Alergias / Notas médicas</label><input class="pet-obs" value="${esc(m.descripcion || "")}" ${dis} /></div>
               </div>
             </div>
           `).join("") + `</div>` : ""}
 
-          ${editUnlocked ? `<div class="btn-row">
+          ${editUnlocked ? `<div class="form-actions">
             <button type="button" id="btnCancelDatos" class="btn-secondary">Cancelar</button>
-            <button type="submit" id="btnSaveDatos" class="btn-primary">💾 Guardar cambios</button>
+            <button type="submit" id="btnSaveDatos" class="btn-primary" style="flex:2;">💾 Guardar cambios</button>
           </div>` : ""}
-          <div id="toastDatos" class="toast-inline"></div>
+          <div id="toastDatos" class="vip-toast"></div>
         </form>
       `;
 
@@ -676,7 +723,7 @@
       const el = $(id);
       if (!el) return;
       el.textContent = msg;
-      el.className = "toast-inline show " + (ok ? "ok" : "err");
+      el.className = "vip-toast " + (ok ? "ok" : "err");
     }
 
     function openMapPicker() {
@@ -744,23 +791,21 @@
 
       if (nombre.length < 2 || apellido.length < 2) return showInlineToast("toastDatos", "⚠️ Ingresa nombre y apellido válidos.", false);
       if (cedNum.length < 6 || cedNum.length > 10) return showInlineToast("toastDatos", "⚠️ La cédula debe tener entre 6 y 10 dígitos.", false);
-      if (telNum.length !== 10) return showInlineToast("toastDatos", `⚠️ El teléfono principal debe tener 10 dígitos sin el 0 inicial (ej. 4241234567).`, false);
+      if (telNum.length !== 10) return showInlineToast("toastDatos", "⚠️ El teléfono principal debe tener 10 dígitos sin el 0 inicial (ej. 4241234567).", false);
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showInlineToast("toastDatos", "⚠️ El correo electrónico no tiene un formato válido.", false);
       if (emNum && emNum.length !== 10) return showInlineToast("toastDatos", "⚠️ El teléfono de emergencia debe tener 10 dígitos sin el 0 inicial.", false);
 
       const mascotas = [];
-      document.querySelectorAll(".pet-edit-card").forEach((card) => {
+      document.querySelectorAll(".dog-form-box").forEach((card) => {
         const dob = (card.querySelector(".pet-dob") || {}).value || "";
         const obs = (card.querySelector(".pet-obs") || {}).value || "";
-        mascotas.push({ id: card.dataset.petId, fechaNac: dob, observaciones: obs.trim() });
+        mascotas.push({ petId: card.dataset.petId, fechaNacimiento: dob, descripcion: obs.trim() });
       });
 
       const btn = $("btnSaveDatos");
       if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
       try {
-        const body = {
-          action: "vip_guardar_datos",
-          clientId: VIP.clientId,
+        const clienteObj = {
           nombre,
           apellido,
           cedula: `${$("inpCedPref").value}-${cedNum}`,
@@ -769,21 +814,20 @@
           instagram: ig ? (ig.startsWith("@") ? ig : "@" + ig) : "",
           direccion: $("inpDir").value.trim(),
           ubicacionGps: $("inpGps").value.trim(),
-          emergenciaNombre: $("inpEmNom").value.trim(),
-          emergenciaTel: emNum ? `${emCode}${emNum}` : "",
-          mascotas
+          emergNombre: $("inpEmNom").value.trim(),
+          emergTel: emNum ? `${emCode}${emNum}` : ""
         };
         const r = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(body)
+          body: JSON.stringify({ action: "vip_guardar_datos", clientId: VIP.clientId, cliente: clienteObj, mascotas })
         });
         const res = await r.json();
         if (res && res.ok) {
-          Object.assign(VIP.perfilVIP.cliente, {
-            nombre, apellido, cedula: body.cedula, telefono: body.telefono,
-            email, instagram: body.instagram, direccion: body.direccion,
-            ubicacionGps: body.ubicacionGps, emergenciaNombre: body.emergenciaNombre, emergenciaTel: body.emergenciaTel
+          Object.assign(VIP.perfilVIP.cliente, clienteObj);
+          mascotas.forEach((m) => {
+            const target = (VIP.perfilVIP.mascotas || []).find((x) => x.petId === m.petId);
+            if (target) { target.fechaNacimiento = m.fechaNacimiento; target.descripcion = m.descripcion; }
           });
           editUnlocked = false;
           renderMisDatos();
@@ -802,27 +846,23 @@
       const panel = $("panel-buzon");
       panel.innerHTML = `
         <form id="formBuzon" class="vip-card">
-          <h2>📬 Buzón de Sugerencias</h2>
-          <div class="vip-sub">Tu opinión nos ayuda a cuidar cada día mejor a tu peludo. Llega directo a gerencia.</div>
-          <div class="chip-row" id="buzonChips">
-            ${["Sugerencia","Reclamo","Felicitación"].map((t) => `<button type="button" class="chip-btn ${buzonTipo === t ? "active" : ""}" data-btipo="${t}">${t}</button>`).join("")}
+          <div class="vip-card-title">📬 Buzón de Sugerencias</div>
+          <p class="subtitle" style="text-align:left; font-size:12.5px; margin-bottom:12px;">Tu opinión llega directo a gerencia y nos ayuda a mejorar cada día.</p>
+          <div class="buzon-types" id="buzonChips">
+            ${["Sugerencia","Reclamo","Felicitación"].map((t) => `<button type="button" class="buzon-type-btn ${buzonTipo === t ? "active" : ""}" data-btipo="${t}">${t}</button>`).join("")}
           </div>
-          <div class="form-grid">
-            <div class="field"><label>Mensaje *</label><textarea id="buzonMsg" rows="4" placeholder="Cuéntanos cómo podemos mejorar o qué te encantó..." required></textarea></div>
-            <div class="field"><label>Teléfono / Contacto (opcional)</label><input id="buzonContacto" placeholder="Si deseas que te contactemos" /></div>
-          </div>
-          <div class="btn-row">
-            <button type="submit" id="btnSendBuzon" class="btn-primary">📨 Enviar al Buzón</button>
-          </div>
-          <div id="toastBuzon" class="toast-inline"></div>
+          <div class="form-group"><label>Mensaje *</label><textarea id="buzonMsg" placeholder="Cuéntanos cómo podemos mejorar o qué te encantó..." required></textarea></div>
+          <div class="form-group"><label>Teléfono / Contacto (opcional)</label><input id="buzonContacto" placeholder="Si deseas que te contactemos" /></div>
+          <button type="submit" id="btnSendBuzon" class="btn-primary">📨 Enviar al Buzón</button>
+          <div id="toastBuzon" class="vip-toast"></div>
         </form>
       `;
 
       $("buzonChips").addEventListener("click", (e) => {
-        const b = e.target.closest(".chip-btn");
+        const b = e.target.closest(".buzon-type-btn");
         if (!b) return;
         buzonTipo = b.dataset.btipo;
-        $("buzonChips").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("active", x === b));
+        $("buzonChips").querySelectorAll(".buzon-type-btn").forEach((x) => x.classList.toggle("active", x === b));
       });
 
       $("formBuzon").addEventListener("submit", async (e) => {
@@ -868,7 +908,7 @@
         return;
       }
       try {
-        const res = await fetch(buildApiUrl(paramDate), { cache: "no-store" });
+        const res = await fetch(buildApiUrl(paramDate));
         const data = await res.json();
         if (!data || !data.ok) throw new Error((data && data.error) || "No se pudo cargar el Diario VIP");
         VIP = data;
@@ -889,12 +929,12 @@
         sel.addEventListener("change", () => renderTimeline(sel.value));
 
         $("globalLoader").style.display = "none";
-        $("panel-diario").style.display = "block";
+        $("panel-diario").classList.add("active");
         renderTimeline(VIP.targetDate || dates[0] || VIP.todayStr);
         renderMisCuentas();
         renderMisDatos();
         renderBuzon();
-        renderTicker();
+        renderMarquee();
       } catch (err) {
         $("heroTitle").textContent = "No pudimos cargar el diario";
         $("globalLoader").textContent = "⚠️ " + (err && err.message ? err.message : "Error de conexión");
