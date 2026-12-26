@@ -36,10 +36,78 @@
       background: linear-gradient(180deg, #fff8f0 0%, #f4f6f8 260px);
       --brand-primary: #b30000;
     }
-    body.theme-navidad::before {
-      content: ""; position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 990;
-      background: repeating-linear-gradient(90deg, #b30000 0 18px, #d4af37 18px 26px, #14532d 26px 44px, #d4af37 44px 52px);
+    /* Lucecitas navideñas colgantes en la parte superior */
+    .xmas-lights {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 990;
+      pointer-events: none; overflow: hidden;
+      justify-content: space-around; align-items: flex-start;
+      padding: 0 6px;
     }
+    body.theme-navidad .xmas-lights { display: flex; }
+    body.theme-navidad .header { padding-top: 28px; }
+    .xmas-lights::before {
+      content: ""; position: absolute; top: 4px; left: -10px; right: -10px; height: 10px;
+      border-bottom: 2px solid #2d3436; border-radius: 50%;
+    }
+    body.dark-mode .xmas-lights::before { border-bottom-color: #4b5563; }
+    .xmas-bulb {
+      position: relative; width: 11px; height: 16px; margin-top: 10px;
+      border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+      animation: xmasTwinkle 1.8s ease-in-out infinite alternate;
+    }
+    .xmas-bulb::before {
+      content: ""; position: absolute; top: -4px; left: 2.5px; width: 6px; height: 4px;
+      background: #2d3436; border-radius: 2px 2px 0 0;
+    }
+    .xmas-bulb.c-red { background: #ef4444; box-shadow: 0 2px 10px 2px rgba(239,68,68,0.8); animation-delay: 0s; }
+    .xmas-bulb.c-gold { background: #fbbf24; box-shadow: 0 2px 10px 2px rgba(251,191,36,0.85); animation-delay: 0.45s; }
+    .xmas-bulb.c-green { background: #22c55e; box-shadow: 0 2px 10px 2px rgba(34,197,94,0.8); animation-delay: 0.9s; }
+    .xmas-bulb.c-blue { background: #38bdf8; box-shadow: 0 2px 10px 2px rgba(56,189,248,0.8); animation-delay: 1.35s; }
+    @keyframes xmasTwinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Adornos navideños en fotos y videos (solo en theme-navidad) */
+    .media-frame { position: relative; width: 100%; }
+    .xmas-ornament { display: none; position: absolute; pointer-events: none; z-index: 6; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.22)); }
+    body.theme-navidad .xmas-ornament { display: block; }
+    body.theme-navidad .media-frame.has-top-orn { margin-top: 24px; }
+    .orn-hat { top: -22px; left: -10px; width: 58px; height: 52px; transform: rotate(-16deg); }
+    .orn-reindeer { top: -38px; left: 50%; transform: translateX(-50%); width: 88px; height: 50px; }
+    .orn-snowman { top: -38px; right: 12px; width: 76px; height: 54px; }
+
+    /* Reproductor híbrido de video (poster -> video nativo -> fallback iframe Drive) */
+    .vid-player-wrap {
+      position: relative; width: 100%; border-radius: 18px; overflow: hidden;
+      background: #0d0f14; box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+      aspect-ratio: 16 / 9;
+    }
+    .vid-poster-btn {
+      position: relative; width: 100%; height: 100%; border: 0; padding: 0;
+      background: #0d0f14; cursor: pointer; display: block;
+    }
+    .vid-poster-btn img {
+      width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.88;
+    }
+    .vid-play-circle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(204,0,0,0.92); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      border: 3px solid rgba(255,255,255,0.92);
+      transition: transform 0.15s ease;
+    }
+    .vid-poster-btn:active .vid-play-circle { transform: translate(-50%, -50%) scale(0.92); }
+    .vid-play-circle::after {
+      content: ""; margin-left: 5px;
+      border-style: solid; border-width: 12px 0 12px 21px;
+      border-color: transparent transparent transparent #ffffff;
+    }
+    .vid-native { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
+    .vid-iframe { width: 100%; height: 100%; border: 0; display: block; }
     body.theme-navidad .season-badge {
       display: inline-block;
       background: linear-gradient(90deg, #b30000, #14532d);
@@ -261,16 +329,50 @@
 
     .loader-box { text-align: center; padding: 48px 16px; color: var(--text-muted); font-size: 14px; font-weight: 700; max-width: 600px; margin: 0 auto; }
 
-    /* Botón modo claro / nocturno */
-    .theme-toggle-btn {
-      position: fixed; top: 12px; right: 12px; z-index: 960;
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid #dee2e6; background: rgba(255,255,255,0.92);
-      color: #1a1a1a; font-size: 17px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-      backdrop-filter: blur(6px); transition: transform 0.15s ease;
+    /* Logo centrado arriba */
+    .brand-logo {
+      display: block; max-width: 132px; height: auto;
+      margin: 0 auto 6px auto;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.12));
     }
+    /* Botón modo claro / nocturno fijo arriba (no persigue al scrollear) */
+    .theme-toggle-btn {
+      position: absolute; top: 6px; right: 4px; z-index: 30;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid #dee2e6; background: rgba(255,255,255,0.92);
+      color: #1a1a1a; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease;
+    }
+    body.theme-navidad .theme-toggle-btn { top: 28px; }
+
+    /* Mapa embebido directo en Mis Datos */
+    .inline-map-wrap {
+      border: 1.5px solid #dfe6e9; border-radius: 14px; overflow: hidden;
+      background: #f8f9fb; margin-top: 4px;
+    }
+    body.dark-mode .inline-map-wrap { border-color: #2f3542; background: #13161c; }
+    #inlineVipMap { width: 100%; height: 235px; z-index: 1; }
+    .inline-map-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: #f1f3f5; flex-wrap: wrap;
+    }
+    body.dark-mode .inline-map-bar { background: #1f232c; }
+    .inline-map-status { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+
+    /* Sección subir tarjeta de vacuna por mascota */
+    .vac-upload-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d5dbe1;
+    }
+    body.dark-mode .vac-upload-box { border-top-color: #363d4d; }
+    .vac-upload-title { font-size: 12px; font-weight: 800; color: var(--brand-secondary); margin-bottom: 6px; }
+    .vac-row { display: flex; flex-direction: column; gap: 6px; }
+    .btn-vac {
+      background: #0f766e; color: #fff; border: none; border-radius: 10px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-vac:disabled { opacity: 0.55; cursor: not-allowed; }
     .theme-toggle-btn:active { transform: scale(0.92); }
 
     /* Modo Nocturno opcional (body.dark-mode) */
@@ -326,11 +428,11 @@
 </head>
 <body>
   <div class="season-fx" id="seasonFx" aria-hidden="true"></div>
-  <button id="btnDarkMode" type="button" class="theme-toggle-btn" title="Cambiar modo claro/nocturno" aria-label="Cambiar modo claro o nocturno">🌙</button>
-
-  <header class="header">
+  <div class="xmas-lights" id="xmasLights" aria-hidden="true"></div>
+  <header class="header" style="max-width:600px; margin-left:auto; margin-right:auto;">
+    <button id="btnDarkMode" type="button" class="theme-toggle-btn" title="Cambiar modo claro/nocturno" aria-label="Cambiar modo claro o nocturno">🌙</button>
+    <img src="https://i.postimg.cc/VNhnLzX7/Logo-designer.png" alt="The Walking Dog Logo" class="brand-logo" />
     <div id="seasonBadge" class="season-badge"></div>
-    <div class="brand-tag">The Walking Dog · La Casa de los Perros</div>
     <h1 id="heroTitle">Diario VIP</h1>
     <p id="heroSub" class="subtitle">Cargando información de tu peludo...</p>
   </header>
@@ -375,22 +477,7 @@
     </div>
   </div>
 
-  <div id="mapModal" class="modal-bg">
-    <div class="modal-card">
-      <div class="modal-hdr">
-        <span>📍 Marca tu ubicación exacta</span>
-        <button id="btnCloseMap" type="button" class="modal-close">✕</button>
-      </div>
-      <div id="vipMapEl"></div>
-      <div style="padding:12px 14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-        <span id="mapCoordsLabel" style="font-size:12px; color:var(--text-muted); font-weight:700;">Toca el mapa para ubicar el pin</span>
-        <div style="display:flex; gap:8px;">
-          <button id="btnUseMyLoc" type="button" class="btn-map-sm">🎯 Mi GPS</button>
-          <button id="btnConfirmMap" type="button" class="btn-primary" style="width:auto; padding:8px 16px; font-size:12.5px;">Confirmar</button>
-        </div>
-      </div>
-    </div>
-  </div>
+
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
@@ -436,6 +523,15 @@
       if (ymd <= "2027-01-06") {
         document.body.classList.add("theme-navidad");
         if (badge) badge.textContent = "🎄 ¡Felices Fiestas y Próspero 2027!";
+        const lights = $("xmasLights");
+        if (lights && !lights.children.length) {
+          const cols = ["c-red", "c-gold", "c-green", "c-blue"];
+          for (let i = 0; i < 16; i++) {
+            const b = document.createElement("span");
+            b.className = "xmas-bulb " + cols[i % cols.length];
+            lights.appendChild(b);
+          }
+        }
         const fx = $("seasonFx");
         if (fx && !fx.children.length) {
           for (let i = 0; i < 14; i++) {
@@ -459,6 +555,9 @@
       document.querySelectorAll(".vip-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".vip-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tab === "datos" && leafletMap) {
+        setTimeout(() => { try { leafletMap.invalidateSize(); } catch (e) {} }, 120);
+      }
     }
 
     document.querySelectorAll(".vip-tab-btn").forEach((b) => {
@@ -525,6 +624,60 @@
         cont.innerHTML = `<div class="vip-card"><div class="vip-empty">Aún no hay reportes ni fotos cargadas para este día.</div></div>`;
         return;
       }
+      const getXmasOrnamentHtml = (idx) => {
+        const mod = idx % 3;
+        if (mod === 0) {
+          // Gorro navideño en la esquina superior izquierda
+          return `<span class="xmas-ornament orn-hat" aria-hidden="true">
+            <svg viewBox="0 0 64 56" width="58" height="52">
+              <path d="M12 42 C16 14, 38 6, 54 16 C44 18, 44 28, 48 42 Z" fill="#cc0000" stroke="#8b0000" stroke-width="1.5"/>
+              <circle cx="55" cy="17" r="6.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+              <rect x="7" y="38" width="44" height="11" rx="5.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+            </svg>
+          </span>`;
+        }
+        if (mod === 1) {
+          // Reno navideño asomándose sobre la foto/video
+          return `<span class="xmas-ornament orn-reindeer" aria-hidden="true">
+            <svg viewBox="0 0 96 54" width="88" height="50">
+              <path d="M30 22 L20 6 M24 12 L15 12 M26 15 L29 7" stroke="#6b3f1d" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              <path d="M66 22 L76 6 M72 12 L81 12 M70 15 L67 7" stroke="#6b3f1d" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              <ellipse cx="26" cy="24" rx="7" ry="4" transform="rotate(-22 26 24)" fill="#a46434"/>
+              <ellipse cx="70" cy="24" rx="7" ry="4" transform="rotate(22 70 24)" fill="#a46434"/>
+              <ellipse cx="48" cy="34" rx="20" ry="17" fill="#b8733d"/>
+              <ellipse cx="48" cy="39" rx="13" ry="9.5" fill="#e6be9a"/>
+              <circle cx="40" cy="29" r="2.7" fill="#1a1a1a"/>
+              <circle cx="56" cy="29" r="2.7" fill="#1a1a1a"/>
+              <circle cx="48" cy="36" r="5" fill="#e11d48"/>
+              <circle cx="46.5" cy="34.5" r="1.5" fill="#ffffff" opacity="0.8"/>
+              <ellipse cx="28" cy="49" rx="7" ry="4.5" fill="#5c3317"/>
+              <ellipse cx="68" cy="49" rx="7" ry="4.5" fill="#5c3317"/>
+            </svg>
+          </span>`;
+        }
+        // Muñeco de nieve sosteniendo la foto/video con sus bracitos
+        return `<span class="xmas-ornament orn-snowman" aria-hidden="true">
+          <svg viewBox="0 0 84 60" width="76" height="54">
+            <rect x="29" y="3" width="26" height="14" rx="2.5" fill="#1f2937"/>
+            <rect x="29" y="13" width="26" height="3.5" fill="#dc2626"/>
+            <rect x="22" y="16" width="40" height="4" rx="2" fill="#1f2937"/>
+            <circle cx="42" cy="31" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+            <circle cx="37.5" cy="28.5" r="1.9" fill="#111827"/>
+            <circle cx="46.5" cy="28.5" r="1.9" fill="#111827"/>
+            <polygon points="42,31 53,33.5 42,35.5" fill="#f97316"/>
+            <circle cx="35" cy="33" r="2" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="49" cy="33" r="2" fill="#fca5a5" opacity="0.7"/>
+            <path d="M29 42 Q42 47 55 42 L53 48 Q42 52 31 48 Z" fill="#dc2626"/>
+            <path d="M47 45 L51 56 L56 54 L53 44 Z" fill="#b91c1c"/>
+            <path d="M26 44 L11 53 M16 50 L11 46" stroke="#78350f" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M58 44 L73 53 M68 50 L73 46" stroke="#78350f" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <circle cx="11" cy="54" r="3.5" fill="#dc2626"/>
+            <circle cx="73" cy="54" r="3.5" fill="#dc2626"/>
+          </svg>
+        </span>`;
+      };
+
+      let mediaIdx = 0;
       cont.innerHTML = items.map((it) => {
         if (it.type === "report") {
           return `<div class="feed-item">
@@ -532,25 +685,75 @@
             <div class="report-card"><p class="report-text">${esc(it.text)}</p></div>
           </div>`;
         }
+        const orn = getXmasOrnamentHtml(mediaIdx++);
         if (it.type === "image") {
           return `<div class="feed-item">
             <div class="time-badge">📸 ${esc(it.timeStr)}</div>
-            <div class="media-card">
-              <img class="tl-img" src="${esc(it.url)}" data-zoom="${esc(it.zoomUrl || it.url)}" onerror="this.onerror=null;this.src='${esc(it.fallbackUrl || "")}';" loading="lazy" alt="Foto de tu mascota" />
+            <div class="media-frame has-top-orn">
+              ${orn}
+              <div class="media-card">
+                <img class="tl-img" src="${esc(it.url)}" data-zoom="${esc(it.zoomUrl || it.url)}" onerror="this.onerror=null;this.src='${esc(it.fallbackUrl || "")}';" loading="lazy" alt="Foto de tu mascota" />
+              </div>
             </div>
           </div>`;
         }
+        const poster = it.posterUrl || (it.id ? `https://drive.google.com/thumbnail?id=${it.id}&sz=w800` : "");
+        const posterFb = it.id ? `https://drive.google.com/thumbnail?id=${it.id}&sz=w800` : "";
+        const stream = it.streamUrl || (it.id ? `https://drive.google.com/uc?export=download&id=${it.id}` : "");
+        const prev = it.previewUrl || (it.id ? `https://drive.google.com/file/d/${it.id}/preview` : "");
         return `<div class="feed-item">
           <div class="time-badge">🎬 ${esc(it.timeStr)}</div>
-          <div class="video-container">
-            <iframe src="${esc(it.previewUrl)}" allow="autoplay; fullscreen" loading="lazy"></iframe>
+          <div class="media-frame has-top-orn">
+            ${orn}
+            <div class="vid-player-wrap" data-stream="${esc(stream)}" data-preview="${esc(prev)}">
+              <button type="button" class="vid-poster-btn" aria-label="Reproducir video">
+                ${poster ? `<img src="${esc(poster)}" onerror="this.onerror=null;this.src='${esc(posterFb)}';" loading="lazy" alt="Miniatura de video" />` : ""}
+                <span class="vid-play-circle"></span>
+              </button>
+            </div>
           </div>
-          <a class="vid-ext-link" href="${esc(it.previewUrl)}" target="_blank" rel="noopener">Abrir video en pantalla completa ↗</a>
+          <a class="vid-ext-link" href="${esc(prev)}" target="_blank" rel="noopener">▶ Abrir video en Drive ↗</a>
         </div>`;
       }).join("");
     }
 
     $("timelineContainer").addEventListener("click", (e) => {
+      const vbtn = e.target.closest(".vid-poster-btn");
+      if (vbtn) {
+        const wrap = vbtn.closest(".vid-player-wrap");
+        if (!wrap) return;
+        const stream = wrap.dataset.stream || "";
+        const prev = wrap.dataset.preview || "";
+        const mountIframe = () => {
+          wrap.innerHTML = `<iframe class="vid-iframe" src="${esc(prev)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+        };
+        if (stream) {
+          const vid = document.createElement("video");
+          vid.className = "vid-native";
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.autoplay = true;
+          vid.src = stream;
+          let fellBack = false;
+          const fallbackOnce = () => {
+            if (fellBack) return;
+            fellBack = true;
+            mountIframe();
+          };
+          vid.addEventListener("error", fallbackOnce);
+          // Si en 5 segundos no ha podido cargar metadata (ej. aviso de virus de Drive), cae al reproductor iframe de Drive
+          const tOut = setTimeout(() => {
+            if (vid.readyState < 1) fallbackOnce();
+          }, 5000);
+          vid.addEventListener("loadedmetadata", () => clearTimeout(tOut));
+          wrap.innerHTML = "";
+          wrap.appendChild(vid);
+          vid.play().catch(() => {});
+        } else {
+          mountIframe();
+        }
+        return;
+      }
       const img = e.target.closest(".tl-img");
       if (!img) return;
       $("lightboxImg").src = img.dataset.zoom || img.src;
@@ -617,17 +820,114 @@
       if ($("btnMorePagos")) $("btnMorePagos").addEventListener("click", () => { pagosShown += 5; renderMisCuentas(); });
     }
 
+    // Listado completo de códigos de país con banderas (priorizando los más comunes arriba)
+    const COUNTRY_CODES = [
+      ["+58","🇻🇪 Venezuela"],["+57","🇨🇴 Colombia"],["+1","🇺🇸 EE.UU. / Canadá"],["+34","🇪🇸 España"],
+      ["+52","🇲🇽 México"],["+507","🇵🇦 Panamá"],["+56","🇨🇱 Chile"],["+54","🇦🇷 Argentina"],
+      ["+51","🇵🇪 Perú"],["+593","🇪🇨 Ecuador"],["+55","🇧🇷 Brasil"],["+506","🇨🇷 Costa Rica"],
+      ["+598","🇺🇾 Uruguay"],["+595","🇵🇾 Paraguay"],["+591","🇧🇴 Bolivia"],["+503","🇸🇻 El Salvador"],
+      ["+502","🇬🇹 Guatemala"],["+504","🇭🇳 Honduras"],["+505","🇳🇮 Nicaragua"],["+1809","🇩🇴 Rep. Dominicana"],
+      ["+1787","🇵🇷 Puerto Rico"],["+53","🇨🇺 Cuba"],["+44","🇬🇧 Reino Unido"],["+33","🇫🇷 Francia"],
+      ["+39","🇮🇹 Italia"],["+49","🇩🇪 Alemania"],["+351","🇵🇹 Portugal"],["+31","🇳🇱 Países Bajos"],
+      ["+32","🇧🇪 Bélgica"],["+41","🇨🇭 Suiza"],["+43","🇦🇹 Austria"],["+46","🇸🇪 Suecia"],
+      ["+47","🇳🇴 Noruega"],["+45","🇩🇰 Dinamarca"],["+358","🇫🇮 Finlandia"],["+353","🇮🇪 Irlanda"],
+      ["+48","🇵🇱 Polonia"],["+420","🇨🇿 Chequia"],["+30","🇬🇷 Grecia"],["+90","🇹🇷 Turquía"],
+      ["+7","🇷🇺 Rusia"],["+380","🇺🇦 Ucrania"],["+972","🇮🇱 Israel"],["+971","🇦🇪 Emiratos Árabes"],
+      ["+966","🇸🇦 Arabia Saudita"],["+974","🇶🇦 Catar"],["+961","🇱🇧 Líbano"],["+20","🇪🇬 Egipto"],
+      ["+212","🇲🇦 Marruecos"],["+27","🇿🇦 Sudáfrica"],["+91","🇮🇳 India"],["+86","🇨🇳 China"],
+      ["+81","🇯🇵 Japón"],["+82","🇰🇷 Corea del Sur"],["+65","🇸🇬 Singapur"],["+66","🇹🇭 Tailandia"],
+      ["+63","🇵🇭 Filipinas"],["+61","🇦🇺 Australia"],["+64","🇳🇿 Nueva Zelanda"],["+297","🇦🇼 Aruba"],
+      ["+599","🇨🇼 Curazao"],["+1868","🇹🇹 Trinidad y Tobago"],["+1876","🇯🇲 Jamaica"],["+509","🇭🇹 Haití"],
+      ["+501","🇧🇿 Belice"],["+592","🇬🇾 Guyana"],["+597","🇸🇷 Surinam"]
+    ];
+
+    function buildCountryOptions(selectedCode) {
+      return COUNTRY_CODES.map(([code, label]) =>
+        `<option value="${code}" ${selectedCode === code ? "selected" : ""}>${label} (${code})</option>`
+      ).join("");
+    }
+
     function splitPhone(raw) {
       const s = String(raw || "").replace(/[^\d+]/g, "");
-      if (s.startsWith("+58") || s.startsWith("58")) return { code: "+58", num: s.replace(/^\+?58/, "").replace(/^0/, "") };
-      if (s.startsWith("+57") || s.startsWith("57")) return { code: "+57", num: s.replace(/^\+?57/, "") };
-      if (s.startsWith("+1")) return { code: "+1", num: s.replace(/^\+1/, "") };
+      if (!s) return { code: "+58", num: "" };
+      // Ordenar códigos de mayor a menor longitud para empatar primero +1809, +507, etc.
+      const sorted = COUNTRY_CODES.slice().sort((a, b) => b[0].length - a[0].length);
+      for (const [code] of sorted) {
+        const digits = code.slice(1);
+        if (s.startsWith(code)) return { code, num: s.slice(code.length).replace(/^0/, "") };
+        if (s.startsWith(digits) && s.length > digits.length + 6) return { code, num: s.slice(digits.length).replace(/^0/, "") };
+      }
       return { code: "+58", num: s.replace(/^0/, "") };
     }
+
     function splitCedula(raw) {
       const m = String(raw || "").trim().toUpperCase().match(/^([VEJP])-?(\d+)$/);
       if (m) return { pref: m[1], num: m[2] };
       return { pref: "V", num: String(raw || "").replace(/\D/g, "") };
+    }
+
+    function initInlineMap(gpsRaw, editable) {
+      const el = $("inlineVipMap");
+      if (!el || typeof L === "undefined") return;
+      if (leafletMap) {
+        try { leafletMap.remove(); } catch (e) {}
+        leafletMap = null;
+        leafletMarker = null;
+      }
+      const m = String(gpsRaw || "").match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      const hasSaved = !!m;
+      const lat = hasSaved ? Number(m[1]) : 7.7669;
+      const lng = hasSaved ? Number(m[2]) : -72.2250;
+      pickedCoords = hasSaved ? `${lat.toFixed(6)}, ${lng.toFixed(6)}` : "";
+
+      const statusEl = $("inlineMapStatus");
+      if (statusEl) {
+        statusEl.textContent = hasSaved
+          ? (editable ? "✅ Ubicación marcada (toca o arrastra el pin para ajustar)" : "✅ Ubicación guardada")
+          : (editable ? "📍 Toca el mapa o usa tu ubicación actual" : "📍 Aún sin ubicación marcada");
+      }
+
+      setTimeout(() => {
+        if (!$("inlineVipMap")) return;
+        leafletMap = L.map("inlineVipMap", { scrollWheelZoom: false }).setView([lat, lng], hasSaved ? 15 : 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+        leafletMarker = L.marker([lat, lng], { draggable: !!editable }).addTo(leafletMap);
+
+        if (editable) {
+          leafletMarker.on("dragend", () => {
+            const pos = leafletMarker.getLatLng();
+            pickedCoords = `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
+            if ($("inlineMapStatus")) $("inlineMapStatus").textContent = "✅ Ubicación actualizada en el mapa";
+          });
+          leafletMap.on("click", (ev) => {
+            leafletMarker.setLatLng(ev.latlng);
+            pickedCoords = `${ev.latlng.lat.toFixed(6)}, ${ev.latlng.lng.toFixed(6)}`;
+            if ($("inlineMapStatus")) $("inlineMapStatus").textContent = "✅ Ubicación actualizada en el mapa";
+          });
+        }
+      }, 80);
+    }
+
+    function compressImageToBase64(file, maxW = 1280) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagen no soportado"));
+          img.onload = () => {
+            const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function renderMisDatos() {
@@ -646,10 +946,9 @@
 
       panel.innerHTML = `
         <form id="formMisDatos" class="vip-card" novalidate>
-          <div class="vip-card-title">👤 Mis Datos y Mascotas</div>
-          <div class="edit-lock-bar">
-            <span class="edit-lock-txt">${editUnlocked ? "🔓 Edición habilitada. Revisa antes de guardar." : "🔒 Protegido para evitar cambios por error."}</span>
-            ${!editUnlocked ? `<button type="button" id="btnUnlockDatos" class="btn-edit-toggle">✏️ Modificar</button>` : ""}
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+            <div class="vip-card-title" style="margin:0;">👤 Mis Datos y Mascotas</div>
+            ${!editUnlocked ? `<button type="button" id="btnUnlockDatos" class="btn-edit-toggle">✏️ Habilitar edición</button>` : ""}
           </div>
 
           <div class="form-grid">
@@ -661,15 +960,13 @@
                 <select id="inpCedPref" ${dis}>
                   ${["V","E","J","P"].map((p) => `<option value="${p}" ${ced.pref === p ? "selected" : ""}>${p}-</option>`).join("")}
                 </select>
-                <input id="inpCedNum" inputmode="numeric" value="${esc(ced.num)}" placeholder="19975967" ${dis} />
+                <input id="inpCedNum" inputmode="numeric" value="${esc(ced.num)}" placeholder="12345678" ${dis} />
               </div>
             </div>
             <div class="form-group full">
               <label>Teléfono principal *</label>
               <div class="phone-row">
-                <select id="inpTelCode" ${dis}>
-                  ${["+58","+57","+1"].map((p) => `<option value="${p}" ${tel.code === p ? "selected" : ""}>${p}</option>`).join("")}
-                </select>
+                <select id="inpTelCode" style="width:155px;" ${dis}>${buildCountryOptions(tel.code)}</select>
                 <input id="inpTelNum" inputmode="numeric" value="${esc(tel.num)}" placeholder="4241234567" ${dis} />
               </div>
             </div>
@@ -677,30 +974,40 @@
             <div class="form-group"><label>Instagram</label><input id="inpIg" value="${esc(c.instagram)}" placeholder="@usuario" ${dis} /></div>
             <div class="form-group full"><label>Dirección escrita</label><textarea id="inpDir" ${dis}>${esc(c.direccion)}</textarea></div>
             <div class="form-group full">
-              <label>Ubicación GPS exacta</label>
-              <div style="display:flex; gap:8px;">
-                <input id="inpGps" value="${esc(c.ubicacionGps)}" placeholder="7.7669, -72.2250" readonly ${dis} />
-                <button type="button" id="btnOpenMap" class="btn-map-sm" ${dis}>📍 Marcar mapa</button>
+              <label>📍 Ubicación en el mapa</label>
+              <div class="inline-map-wrap">
+                <div id="inlineVipMap"></div>
+                <div class="inline-map-bar">
+                  <span id="inlineMapStatus" class="inline-map-status">Cargando mapa...</span>
+                  <button type="button" id="btnUseMyLocInline" class="btn-map-sm" ${dis}>🎯 Usar mi ubicación actual</button>
+                </div>
               </div>
             </div>
             <div class="form-group full"><label>Contacto de emergencia (Nombre)</label><input id="inpEmNom" value="${esc(c.emergNombre)}" ${dis} /></div>
             <div class="form-group full">
               <label>Teléfono de emergencia</label>
               <div class="phone-row">
-                <select id="inpEmCode" ${dis}>
-                  ${["+58","+57","+1"].map((p) => `<option value="${p}" ${emTel.code === p ? "selected" : ""}>${p}</option>`).join("")}
-                </select>
+                <select id="inpEmCode" style="width:155px;" ${dis}>${buildCountryOptions(emTel.code)}</select>
                 <input id="inpEmNum" inputmode="numeric" value="${esc(emTel.num)}" placeholder="4141234567" ${dis} />
               </div>
             </div>
           </div>
 
           ${pets.length ? `<div style="margin-top:8px;"><div class="vip-card-title" style="font-size:14px;">🐾 Tus mascotas</div>` + pets.map((m) => `
-            <div class="dog-form-box" data-pet-id="${esc(m.petId)}">
+            <div class="dog-form-box" data-pet-id="${esc(m.petId)}" data-pet-name="${esc(m.nombre)}">
               <div class="dog-form-head">${esc(m.nombre)}${m.raza ? " · " + esc(m.raza) : ""}</div>
               <div class="form-grid">
                 <div class="form-group"><label>Fecha de nacimiento</label><input class="pet-dob" type="date" value="${esc(m.fechaNacimiento || "")}" max="${esc(VIP.todayStr || "")}" ${dis} /></div>
-                <div class="form-group full"><label>Alergias / Notas médicas</label><input class="pet-obs" value="${esc(m.descripcion || "")}" ${dis} /></div>
+                <div class="form-group full"><label>Alergias / Notas médicas</label><input class="pet-alerg" value="${esc(m.alergiasMedicas || "")}" placeholder="Ej. Alergia al pollo, toma protector gástrico..." ${dis} /></div>
+              </div>
+              <div class="vac-upload-box">
+                <div class="vac-upload-title">💉 Notificar vacuna / subir foto de tarjeta</div>
+                <div class="vac-row">
+                  <input type="file" accept="image/*" class="vac-file-inp" style="font-size:12px;" />
+                  <input type="text" class="vac-note-inp" placeholder="Opcional: Ej. Séxtuple y Antirrábica aplicadas hoy" style="border:1.5px solid #dfe6e9; border-radius:10px; padding:8px 10px; font-size:12.5px;" />
+                  <button type="button" class="btn-vac btn-send-vac">📸 Enviar foto de vacuna</button>
+                  <div class="vip-toast vac-toast"></div>
+                </div>
               </div>
             </div>
           `).join("") + `</div>` : ""}
@@ -715,8 +1022,74 @@
 
       if ($("btnUnlockDatos")) $("btnUnlockDatos").addEventListener("click", () => { editUnlocked = true; renderMisDatos(); });
       if ($("btnCancelDatos")) $("btnCancelDatos").addEventListener("click", () => { editUnlocked = false; renderMisDatos(); });
-      if ($("btnOpenMap")) $("btnOpenMap").addEventListener("click", openMapPicker);
+      if ($("btnUseMyLocInline")) {
+        $("btnUseMyLocInline").addEventListener("click", () => {
+          if (!navigator.geolocation) return showInlineToast("toastDatos", "⚠️ Tu navegador no soporta GPS.", false);
+          if ($("inlineMapStatus")) $("inlineMapStatus").textContent = "⏳ Buscando tu ubicación actual...";
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const lat = pos.coords.latitude, lng = pos.coords.longitude;
+              pickedCoords = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+              if (leafletMap && leafletMarker) {
+                leafletMap.setView([lat, lng], 16);
+                leafletMarker.setLatLng([lat, lng]);
+              }
+              if ($("inlineMapStatus")) $("inlineMapStatus").textContent = "✅ Ubicación actual marcada";
+            },
+            () => {
+              if ($("inlineMapStatus")) $("inlineMapStatus").textContent = "⚠️ No se pudo obtener tu GPS. Toca el mapa manualmente.";
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
+      }
+
+      // Envío independiente de foto de tarjeta de vacuna por mascota
+      panel.querySelectorAll(".btn-send-vac").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const box = btn.closest(".dog-form-box");
+          const fileInp = box.querySelector(".vac-file-inp");
+          const noteInp = box.querySelector(".vac-note-inp");
+          const toast = box.querySelector(".vac-toast");
+          const showVacMsg = (msg, ok) => { toast.textContent = msg; toast.className = "vip-toast vac-toast " + (ok ? "ok" : "err"); };
+          if (!fileInp || !fileInp.files || !fileInp.files[0]) {
+            return showVacMsg("⚠️ Selecciona o toma una foto de la tarjeta de vacunas primero.", false);
+          }
+          btn.disabled = true;
+          btn.textContent = "⏳ Subiendo foto...";
+          try {
+            const b64 = await compressImageToBase64(fileInp.files[0], 1280);
+            const r = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "vip_subir_vacuna",
+                clientId: VIP.clientId,
+                petId: box.dataset.petId,
+                petNombre: box.dataset.petName,
+                nota: (noteInp && noteInp.value.trim()) || "Actualización de tarjeta de vacunas",
+                fotoBase64: b64
+              })
+            });
+            const res = await r.json();
+            if (res && res.ok) {
+              fileInp.value = "";
+              if (noteInp) noteInp.value = "";
+              showVacMsg("✅ ¡Foto recibida! Ya notificamos al equipo para actualizar el control de salud.", true);
+            } else {
+              showVacMsg("⚠️ " + ((res && res.error) || "No se pudo subir la foto."), false);
+            }
+          } catch (err) {
+            showVacMsg("⚠️ Error de conexión al subir la foto.", false);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "📸 Enviar foto de vacuna";
+          }
+        });
+      });
+
       $("formMisDatos").addEventListener("submit", handleSaveDatos);
+      initInlineMap(c.ubicacionGps, editUnlocked);
     }
 
     function showInlineToast(id, msg, ok) {
@@ -726,56 +1099,10 @@
       el.className = "vip-toast " + (ok ? "ok" : "err");
     }
 
-    function openMapPicker() {
-      const modal = $("mapModal");
-      modal.classList.add("open");
-      const raw = ($("inpGps") && $("inpGps").value) || "";
-      const m = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-      const lat = m ? Number(m[1]) : 7.7669;
-      const lng = m ? Number(m[2]) : -72.2250;
-      pickedCoords = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-      $("mapCoordsLabel").textContent = pickedCoords;
-
-      setTimeout(() => {
-        if (!leafletMap) {
-          leafletMap = L.map("vipMapEl").setView([lat, lng], 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
-          leafletMarker = L.marker([lat, lng], { draggable: true }).addTo(leafletMap);
-          leafletMarker.on("dragend", () => {
-            const p = leafletMarker.getLatLng();
-            pickedCoords = `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`;
-            $("mapCoordsLabel").textContent = pickedCoords;
-          });
-          leafletMap.on("click", (ev) => {
-            leafletMarker.setLatLng(ev.latlng);
-            pickedCoords = `${ev.latlng.lat.toFixed(6)}, ${ev.latlng.lng.toFixed(6)}`;
-            $("mapCoordsLabel").textContent = pickedCoords;
-          });
-        } else {
-          leafletMap.invalidateSize();
-          leafletMap.setView([lat, lng], 14);
-          leafletMarker.setLatLng([lat, lng]);
-        }
-      }, 120);
+    function isValidPhoneForCode(code, num) {
+      if (code === "+58" || code === "+57" || code === "+1") return num.length === 10;
+      return num.length >= 7 && num.length <= 15;
     }
-
-    $("btnCloseMap").addEventListener("click", () => $("mapModal").classList.remove("open"));
-    $("btnConfirmMap").addEventListener("click", () => {
-      if ($("inpGps") && pickedCoords) $("inpGps").value = pickedCoords;
-      $("mapModal").classList.remove("open");
-    });
-    $("btnUseMyLoc").addEventListener("click", () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const lat = pos.coords.latitude, lng = pos.coords.longitude;
-        pickedCoords = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        $("mapCoordsLabel").textContent = pickedCoords;
-        if (leafletMap && leafletMarker) {
-          leafletMap.setView([lat, lng], 16);
-          leafletMarker.setLatLng([lat, lng]);
-        }
-      });
-    });
 
     async function handleSaveDatos(e) {
       e.preventDefault();
@@ -791,15 +1118,15 @@
 
       if (nombre.length < 2 || apellido.length < 2) return showInlineToast("toastDatos", "⚠️ Ingresa nombre y apellido válidos.", false);
       if (cedNum.length < 6 || cedNum.length > 10) return showInlineToast("toastDatos", "⚠️ La cédula debe tener entre 6 y 10 dígitos.", false);
-      if (telNum.length !== 10) return showInlineToast("toastDatos", "⚠️ El teléfono principal debe tener 10 dígitos sin el 0 inicial (ej. 4241234567).", false);
+      if (!isValidPhoneForCode(telCode, telNum)) return showInlineToast("toastDatos", "⚠️ Verifica el número de teléfono principal (sin el 0 inicial).", false);
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showInlineToast("toastDatos", "⚠️ El correo electrónico no tiene un formato válido.", false);
-      if (emNum && emNum.length !== 10) return showInlineToast("toastDatos", "⚠️ El teléfono de emergencia debe tener 10 dígitos sin el 0 inicial.", false);
+      if (emNum && !isValidPhoneForCode(emCode, emNum)) return showInlineToast("toastDatos", "⚠️ Verifica el teléfono de emergencia (sin el 0 inicial).", false);
 
       const mascotas = [];
       document.querySelectorAll(".dog-form-box").forEach((card) => {
         const dob = (card.querySelector(".pet-dob") || {}).value || "";
-        const obs = (card.querySelector(".pet-obs") || {}).value || "";
-        mascotas.push({ petId: card.dataset.petId, fechaNacimiento: dob, descripcion: obs.trim() });
+        const alerg = (card.querySelector(".pet-alerg") || {}).value || "";
+        mascotas.push({ petId: card.dataset.petId, fechaNacimiento: dob, alergiasMedicas: alerg.trim() });
       });
 
       const btn = $("btnSaveDatos");
@@ -813,7 +1140,7 @@
           email,
           instagram: ig ? (ig.startsWith("@") ? ig : "@" + ig) : "",
           direccion: $("inpDir").value.trim(),
-          ubicacionGps: $("inpGps").value.trim(),
+          ubicacionGps: pickedCoords || (VIP.perfilVIP.cliente.ubicacionGps || ""),
           emergNombre: $("inpEmNom").value.trim(),
           emergTel: emNum ? `${emCode}${emNum}` : ""
         };
@@ -827,7 +1154,7 @@
           Object.assign(VIP.perfilVIP.cliente, clienteObj);
           mascotas.forEach((m) => {
             const target = (VIP.perfilVIP.mascotas || []).find((x) => x.petId === m.petId);
-            if (target) { target.fechaNacimiento = m.fechaNacimiento; target.descripcion = m.descripcion; }
+            if (target) { target.fechaNacimiento = m.fechaNacimiento; target.alergiasMedicas = m.alergiasMedicas; }
           });
           editUnlocked = false;
           renderMisDatos();
@@ -852,7 +1179,6 @@
             ${["Sugerencia","Reclamo","Felicitación"].map((t) => `<button type="button" class="buzon-type-btn ${buzonTipo === t ? "active" : ""}" data-btipo="${t}">${t}</button>`).join("")}
           </div>
           <div class="form-group"><label>Mensaje *</label><textarea id="buzonMsg" placeholder="Cuéntanos cómo podemos mejorar o qué te encantó..." required></textarea></div>
-          <div class="form-group"><label>Teléfono / Contacto (opcional)</label><input id="buzonContacto" placeholder="Si deseas que te contactemos" /></div>
           <button type="submit" id="btnSendBuzon" class="btn-primary">📨 Enviar al Buzón</button>
           <div id="toastBuzon" class="vip-toast"></div>
         </form>
@@ -881,7 +1207,7 @@
               dogId: VIP.dogId,
               tipo: buzonTipo,
               mensaje: msg,
-              contacto: $("buzonContacto").value.trim()
+              contacto: ""
             })
           });
           const res = await r.json();
