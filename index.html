@@ -1116,11 +1116,17 @@
       const emCode = $("inpEmCode").value;
       const emNum = $("inpEmNum").value.replace(/\D/g, "").replace(/^0/, "");
 
-      if (nombre.length < 2 || apellido.length < 2) return showInlineToast("toastDatos", "⚠️ Ingresa nombre y apellido válidos.", false);
-      if (cedNum.length < 6 || cedNum.length > 10) return showInlineToast("toastDatos", "⚠️ La cédula debe tener entre 6 y 10 dígitos.", false);
-      if (!isValidPhoneForCode(telCode, telNum)) return showInlineToast("toastDatos", "⚠️ Verifica el número de teléfono principal (sin el 0 inicial).", false);
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showInlineToast("toastDatos", "⚠️ El correo electrónico no tiene un formato válido.", false);
-      if (emNum && !isValidPhoneForCode(emCode, emNum)) return showInlineToast("toastDatos", "⚠️ Verifica el teléfono de emergencia (sin el 0 inicial).", false);
+      const failDatos = (msg, focusId) => {
+        showInlineToast("toastDatos", msg, false);
+        const t = $("toastDatos");
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (focusId && $(focusId)) $(focusId).focus();
+      };
+      if (nombre.length < 2) return failDatos("⚠️ Ingresa un nombre válido.", "inpNombre");
+      if (cedNum && (cedNum.length < 6 || cedNum.length > 10)) return failDatos("⚠️ La cédula debe tener entre 6 y 10 dígitos.", "inpCedNum");
+      if (telNum && !isValidPhoneForCode(telCode, telNum)) return failDatos("⚠️ Verifica el número de teléfono principal (sin el 0 inicial).", "inpTelNum");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return failDatos("⚠️ El correo electrónico no tiene un formato válido.", "inpEmail");
+      if (emNum && !isValidPhoneForCode(emCode, emNum)) return failDatos("⚠️ Verifica el teléfono de emergencia (sin el 0 inicial).", "inpEmNum");
 
       const mascotas = [];
       document.querySelectorAll(".dog-form-box").forEach((card) => {
@@ -1159,6 +1165,7 @@
           editUnlocked = false;
           renderMisDatos();
           showInlineToast("toastDatos", "✅ ¡Datos actualizados correctamente!", true);
+          if ($("toastDatos")) $("toastDatos").scrollIntoView({ behavior: "smooth", block: "center" });
         } else {
           showInlineToast("toastDatos", "⚠️ " + ((res && res.error) || "No se pudo guardar."), false);
         }
@@ -1205,9 +1212,11 @@
               action: "vip_guardar_buzon",
               clientId: VIP.clientId,
               dogId: VIP.dogId,
+              clienteNombre: VIP.perfilVIP && VIP.perfilVIP.cliente ? [VIP.perfilVIP.cliente.nombre, VIP.perfilVIP.cliente.apellido].filter(Boolean).join(" ").trim() : "",
+              mascotaNombre: VIP.album || "",
               tipo: buzonTipo,
               mensaje: msg,
-              contacto: ""
+              contacto: VIP.perfilVIP && VIP.perfilVIP.cliente ? (VIP.perfilVIP.cliente.telefono || "") : ""
             })
           });
           const res = await r.json();
