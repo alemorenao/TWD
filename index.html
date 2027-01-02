@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Diario VIP · The Walking Dog</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
@@ -473,7 +474,7 @@
   <div id="lightboxModal" class="modal-bg">
     <div style="position:relative;">
       <button id="btnCloseLightbox" type="button" class="modal-close" style="position:absolute;top:-12px;right:-12px;">✕</button>
-      <img id="lightboxImg" src="" alt="Foto ampliada" />
+      <img id="lightboxImg" referrerpolicy="no-referrer" src="" alt="Foto ampliada" />
     </div>
   </div>
 
@@ -483,6 +484,20 @@
   <script>
   (() => {
     const API_URL = "https://script.google.com/macros/s/AKfycbwT_KthBXhF_gOeSLJAffc8Jq_LyLOkfAwc2TXRFEED2IT6-2ylG5xSodWzOdt0CEsG_w/exec";
+    window.__twdImgFallback = function(img) {
+      if (!img) return;
+      const step = parseInt(img.dataset.step || "0", 10);
+      const id = img.dataset.id || "";
+      if (step === 0 && img.dataset.fb) {
+        img.dataset.step = "1";
+        img.src = img.dataset.fb;
+      } else if (step <= 1 && id) {
+        img.dataset.step = "2";
+        img.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(id);
+      } else {
+        img.onerror = null;
+      }
+    };
     const qs = new URLSearchParams(window.location.search);
     const paramId = (qs.get("id") || "").trim();
     const paramAlbum = (qs.get("album") || "").trim();
@@ -692,7 +707,7 @@
             <div class="media-frame has-top-orn">
               ${orn}
               <div class="media-card">
-                <img class="tl-img" src="${esc(it.url)}" data-zoom="${esc(it.zoomUrl || it.url)}" onerror="this.onerror=null;this.src='${esc(it.fallbackUrl || "")}';" loading="lazy" alt="Foto de tu mascota" />
+                <img class="tl-img" referrerpolicy="no-referrer" src="${esc(it.url)}" data-id="${esc(it.id || "")}" data-zoom="${esc(it.zoomUrl || it.url)}" data-fb="${esc(it.fallbackUrl || "")}" data-step="0" onerror="window.__twdImgFallback(this)" loading="lazy" alt="Foto de tu mascota" />
               </div>
             </div>
           </div>`;
@@ -707,7 +722,7 @@
             ${orn}
             <div class="vid-player-wrap" data-stream="${esc(stream)}" data-preview="${esc(prev)}">
               <button type="button" class="vid-poster-btn" aria-label="Reproducir video">
-                ${poster ? `<img src="${esc(poster)}" onerror="this.onerror=null;this.src='${esc(posterFb)}';" loading="lazy" alt="Miniatura de video" />` : ""}
+                ${poster ? `<img referrerpolicy="no-referrer" src="${esc(poster)}" onerror="this.onerror=null;this.src='${esc(posterFb)}';" loading="lazy" alt="Miniatura de video" />` : ""}
                 <span class="vid-play-circle"></span>
               </button>
             </div>
